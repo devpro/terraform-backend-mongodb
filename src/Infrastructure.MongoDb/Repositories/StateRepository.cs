@@ -22,11 +22,13 @@ public class StateRepository : RepositoryBase, IStateRepository
 
     private const int BsonObjectTooLargeCode = 10334;
 
+    internal const string ValueField = "value";
+
     private static readonly FindOneAndReplaceOptions<BsonDocument> ReplaceReturningPrevious = new()
     {
         IsUpsert = true,
         ReturnDocument = ReturnDocument.Before,
-        Projection = Builders<BsonDocument>.Projection.Include("_id").Include("value")
+        Projection = Builders<BsonDocument>.Projection.Include("_id").Include(ValueField)
     };
 
     private readonly IMongoClient _mongoClient;
@@ -65,7 +67,7 @@ public class StateRepository : RepositoryBase, IStateRepository
             ["tenant"] = tenant,
             ["name"] = name,
             ["created_at"] = new BsonDateTime(savedAt),
-            ["value"] = value
+            [ValueField] = value
         };
 
         bool queued;
@@ -105,7 +107,7 @@ public class StateRepository : RepositoryBase, IStateRepository
     {
         var document = await _bsonCollection.Find(GetFilter(tenant, name))
             .FirstOrDefaultAsync(cancellationToken);
-        return document == null ? null : BsonToJsonConverter.Convert(document["value"]);
+        return document == null ? null : BsonToJsonConverter.Convert(document[ValueField]);
     }
 
     /// <summary>
@@ -113,7 +115,7 @@ public class StateRepository : RepositoryBase, IStateRepository
     /// </summary>
     public async Task<BsonDocument?> FindDocumentAsync(string tenant, string name, CancellationToken cancellationToken = default) =>
         await _bsonCollection.Find(GetFilter(tenant, name))
-            .Project(Builders<BsonDocument>.Projection.Include("_id").Include("value"))
+            .Project(Builders<BsonDocument>.Projection.Include("_id").Include(ValueField))
             .FirstOrDefaultAsync(cancellationToken);
 
     /// <summary>
@@ -146,9 +148,9 @@ public class StateRepository : RepositoryBase, IStateRepository
             : await _bsonCollection.FindOneAndReplaceAsync(session, filter, document, ReplaceReturningPrevious, cancellationToken);
 
         // a first write has nothing to diff against, and an identical write has no change
-        if (replaced == null || replaced["value"].Equals(document["value"])) return false;
+        if (replaced == null || replaced[ValueField].Equals(document[ValueField])) return false;
 
-        return await _queueRepository.EnqueueAsync(session, replaced["_id"].AsObjectId, tenant, name, savedAt, replaced["value"],
+        return await _queueRepository.EnqueueAsync(session, replaced["_id"].AsObjectId, tenant, name, savedAt, replaced[ValueField],
             session == null ? CancellationToken.None : cancellationToken);
     }
 }
