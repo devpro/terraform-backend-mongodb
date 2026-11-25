@@ -7,6 +7,9 @@ runner:
   docker: ["image-scan*"]
   sonarqube:
     gate: true
+    profile: Sonar way comprehensive
+    projects:
+      - terraform-backend-mongodb
 
 workflow:
   onDisallowedAction: fail
@@ -21,7 +24,6 @@ workflow:
 
 vars:
   FOSSA_ENABLED: "false"
-  # sets a non-empty one turns the analysis on (the local SonarQube has no organizations)
   SONAR_ORG: local
   SONAR_PROJECT_KEY: terraform-backend-mongodb
   CONTAINER_REGISTRY_PATH: devprofr
