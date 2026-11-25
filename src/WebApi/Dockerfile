@@ -20,7 +20,7 @@ WORKDIR /src
 RUN dotnet publish "src/WebApi/WebApi.csproj" --no-build -c "$BUILD_CONFIGURATION" -o /app/publish /p:UseAppHost=false
 
 FROM registry.suse.com/bci/python:3.14 AS otel-fetch
-ARG OTEL_VERSION=1.17.0
+ARG OTEL_VERSION=1.20.0
 WORKDIR /tmp
 ADD --chmod=644 \
     https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/download/v${OTEL_VERSION}/checksums.txt \

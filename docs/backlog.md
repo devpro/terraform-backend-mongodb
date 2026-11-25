@@ -48,3 +48,5 @@ Platform items land in the Helm chart in `devpro/helm-charts`, with a matching n
 
 - **B-59** (P3): run the `code-quality` and `image-scan` jobs through IstarCI on a commit changing the application, and record which steps pass.
   The Sonar steps cannot pass locally, since a local run holds no `SONAR_TOKEN`.
+- **B-68** (P2): choose the successor of MkDocs Material, which reaches end of life on 2027-05-05 and receives only critical and security fixes until then.
+  [Zensical](https://zensical.org/docs/compatibility/mkdocs/migration/), by the same team, is the candidate to try first, since it reads the existing `mkdocs.yml`.

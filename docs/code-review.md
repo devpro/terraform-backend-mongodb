@@ -111,7 +111,7 @@ A single-document write is atomic, so an interrupted run never leaves a half-wri
 
 ## Test coverage
 
-93 tests: 34 unit tests, and 59 integration tests against a real MongoDB and, for the scenarios, the real `terraform` CLI.
+119 tests: 44 unit tests, and 75 integration tests against a real MongoDB and, for the scenarios, the real `terraform` CLI.
 Line coverage of the handwritten code under `src/` is 96.9% (631 of 651 lines), measured with the collector CI uses and excluding the OpenAPI source generator's output.
 The least covered files are `StateController.cs` (89%) and `BasicAuthenticationHandler.cs` (91%).
 
@@ -124,9 +124,11 @@ The test suite still names review identifiers in a few comments and summaries, w
 
 ## Dependencies
 
-Every package is on its latest release, with one deliberate exception.
+Every package is on its latest release, with two deliberate exceptions.
 
 - `SharpCompress` is pinned transitively on 0.50.x, since `MongoDB.Driver` depends on the 0.x line and 1.0 is a breaking release.
+  `WireCompressionTest` covers the pin: zlib compression is the one path of the driver that reaches it.
+- The `Microsoft.AspNetCore.*` and `Microsoft.Extensions.*` packages stay on 10.0.x, the version of the target framework, since 11.0 is the release of .NET 11.
 
 ## CI/CD and operations
 

@@ -61,7 +61,7 @@ services:
       start_period: 10s
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.165.0
+    image: otel/opentelemetry-collector-contrib:0.166.0
     command: [ "--config=/etc/otelcol/config.yaml" ]
     volumes:
       - ./demo/otel-collector-config.yaml:/etc/otelcol/config.yaml:ro
