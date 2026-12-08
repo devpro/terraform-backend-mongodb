@@ -5,20 +5,18 @@ root = true
 [*]
 charset = utf-8
 end_of_line = lf
+indent_size = 2
 indent_style = space
 insert_final_newline = true
-max_line_length = 140
-
-[*.{cs,sln}]
-indent_size = 4
-trim_trailing_whitespace = true
-
-[*.{config,csproj,json,md,props,runsettings,sh,tf,xml,yml,yaml}]
-indent_size = 2
+max_line_length = 180
 trim_trailing_whitespace = true
 
 [*.md]
+max_line_length = 240
 trim_trailing_whitespace = false
+
+[*.{cs,sln}]
+indent_size = 4
 
 [CNAME]
 insert_final_newline = false

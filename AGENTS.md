@@ -1,4 +1,4 @@
-# AGENTS.md
+# terraform-backend-mongodb: agent context
 
 Guidance for coding agents working in this repository.
 
@@ -39,22 +39,69 @@ Whatever changes there, the bytes that land in MongoDB keep the same shape.
 
 ## Working rules
 
-**Every command runs in the foreground, and the agent waits for it.**
-No background task, no fork, no subagent, no parallel task, whatever the task, even a long command, research or a read-only investigation.
-A server needed for a manual check is started, exercised and stopped within one foreground command, so nothing outlives the command that started it.
+- **Every command runs in the foreground, and the agent waits for it.**
+  No background command, no subagent, no fork, no parallel task, even for a long command, research or a read-only investigation.
+  A server needed for a manual check is started, exercised and stopped within one foreground command, so nothing outlives the command that started it.
+- **The machine is left as it was found, apart from the intended changes.**
+  What a check creates, a container, a process, a worktree, a scratch file, is removed whether it passes or fails.
+  The cleanup is part of the work, done without asking, and verified rather than assumed.
+  The .NET SDK keeps MSBuild worker processes alive after a build, so every `dotnet` command an agent runs sets `MSBUILDDISABLENODEREUSE=1` on the command itself.
+- Linters are never run by an agent, and never imitated by hand: no `markdownlint`, no `yamllint`, no rewrapping a paragraph so a tool is quieter.
+  The pipeline runs them, and the owner decides about every finding.
+  Test commands are not linters.
+- `neatmd` is a formatter, not a linter.
+  If installed, as the npm package or in `~/repos/neatmd` (`node ~/repos/neatmd/bin/cli.js`), it runs with `--check` on every changed Markdown file,
+  and each change it proposes is read: a right one is kept, a wrong one is reported as a neatmd issue instead of applied.
+- Preserve existing comments and formatting when editing a file.
+- If installed, the IstarCI daemon runs the pipeline on every commit by itself, so an agent never starts a run.
+  `istarci wait` waits for the run of `HEAD` and prints the log of each job that failed, and the `pre-push` hook gates a push on it.
+  IstarCI is recommended but optional: the CI is the GitHub Actions pipeline, which IstarCI only runs locally first.
+  `task ci:setup`, `task ci` and `task ci:logs` use the installed `@devpro/istarci` package, and a clone of IstarCI is for developing IstarCI only (`task ci:from-clone`).
+- Test before code when applicable: a regression test is seen failing for the stated reason before the fix.
+- Commit only when asked, and **never push**.
+  A commit goes on the current branch, and a feature branch is created only when a commit is asked for and the checkout is on `main`.
+  A commit never names the agent (Claude, for example), so it has no `Co-Authored-By` line for it.
+  Its first line is short and sums up the change, then an empty line, then the details.
+- Shell scripts are `snake_case` and committed with the executable bit (`git update-index --chmod=+x`).
+- Headers stay: short documentation still has sections.
+- Documentation is as short as possible.
 
-**IstarCI is recommended but optional, and runs from its package.**
-The CI is the GitHub Actions pipeline, which IstarCI only runs locally first.
-`task ci:setup`, `task ci` and `task ci:logs` use the installed `@devpro/istarci` package, and a clone of IstarCI is for developing IstarCI only (`task ci:from-clone`).
+## Hard rules
 
-**The machine is left as it was found, apart from the intended changes.**
-Anything created for a check, a database, a git worktree, a process, a scratch file, is removed as part of the work, without asking, and the cleanup is verified rather than assumed.
-The .NET SDK keeps MSBuild worker processes alive after a build, so every `dotnet` command an agent runs sets `MSBUILDDISABLENODEREUSE=1` on the command itself.
+- **A third-party container image is never run on this workstation.**
+  No `docker run` and no `docker pull` of an image not published by Docker or by GitHub, scanners, linters and helper images included.
+  A tool is installed as a local binary, and a tool with no local install path is left unwired and reported, never run from an image as a workaround.
+  The images the repository already names, in `.istarci.yml`, a compose file or a task, were chosen by the owner and are the only exception.
+- **Only GitHub Actions published by `github` or `docker` are used in workflows.**
+  The reusable workflows and actions of `devpro/github-workflow-parts` are also allowed.
+- **A tool is downloaded from its official release, and its SHA256 checksum is verified.**
+  This holds for a workflow, a pipeline, a script and a Dockerfile, for every tool that no package manager of the runner or the image provides.
+  An action outside the catalog becomes such an explicit download.
+- **The tooling is bash and Node.js only.**
+  A helper or a script is never written in Python.
 
-**Commit only when asked, and never push.**
+## Writing style
 
-**Documentation is as short as possible, and headers stay.**
-Short documentation still has sections.
+Applies to Markdown, code comments, commit messages, command output, input descriptions, error messages and prose in scripts.
+
+- **Natural, simple English, in the style of ASD-STE100.**
+  Short sentences in the active voice, with common words.
+- **A comment says why, not what, and the why is timeless.**
+  The code says what it does.
+  A comment records only what cannot be read off it: the failure it prevents, the constraint that made the obvious shape wrong, the alternative rejected and why.
+  Never "used to", never "this replaced": a comment is not a conversation log.
+- **A code comment starts with a verb and lower case, without a full stop when it is a single sentence.**
+  "sets X for Y", "uses X, because Y", "does X, so that Y".
+  Not "Read by X as Y, the Z being W".
+- **One thought per line.**
+  Every sentence starts on its own line, and a long one breaks at a clause boundary (after a comma, before "and" or "so"), never mid-clause.
+  Lines follow `.editorconfig`: at most 180 characters, and 240 in Markdown.
+- **No em dash, no en dash, nor a spaced hyphen standing in for one.**
+  A colon, a comma, or a full stop.
+- **No second person.**
+  "The working tree", not "your working tree"; `<token>`, not `<your-token>`.
+- Conventions are the repository's: a report states what the repository does, not what the reader asked for.
+- `ini` is the fence language for `.properties` blocks, and `>` marks UI navigation, for example **Settings > General**.
 
 ## Common commands
 
@@ -140,42 +187,6 @@ Do not change the following without checking the spec:
 `ApplicationConfiguration` wraps `IConfiguration`, and every setting with its default is listed in [docs/setup.md](docs/setup.md#configuration).
 Override via env vars with `__` separators, for example `DatabaseSettings__ConnectionString`.
 
-## Writing style
-
-These rules apply to Markdown, code comments, commit messages, and any prose in scripts.
-
-**Conventions are the repository's, never a person's preference.**
-They are applied by default, not because someone asked, and a report states what the repository does rather than presenting a convention as a request the reader made.
-
-**A comment says why, not what, and the why is timeless.**
-The code says what it does.
-A comment records only what cannot be read off it: the failure it prevents, the constraint that made the obvious shape wrong, the alternative rejected and why.
-It is written as if the code had always been so: never "used to", never "this replaces", never the story of the change that produced it.
-What was done and when belongs to git history.
-The same rule decides what goes into this file: a decision and its reason, in one or two lines, never a walkthrough of the code.
-When editing a file, existing comments and formatting are preserved unless they break these rules.
-Code comments are not common sentences, it says directly what the code does, ideally short, starting with a lower case verb.
-
-**One thought per line.**
-Every sentence starts on its own line.
-A sentence longer than 240 characters, the Markdown lint limit, is cut at a natural break:
-after a colon, at the comma that closes a clause, or before "and", "so" or "which", never mid-clause.
-Below that limit there is no maximum line length: screens are wide, the editor wraps, and the 80 character convention is not used here.
-
-**Never use the em dash (`—`) or the en dash (`–`).**
-Use a colon when introducing an explanation, a comma when joining clauses, or a full stop and a new sentence.
-This applies to prose, code comments, table cells, and error message strings.
-
-**Never use the second person.**
-No "you", no "your", not even in placeholders such as `<your-token>`, which should read `<token>`.
-The documentation describes the repository, it does not address a reader.
-Write "the working tree", not "your working tree".
-
-**Other conventions.**
-Use `ini` as the fence language for `.properties` blocks, never `properties`.
-Use `>` for UI navigation, for example **Project Settings > Quality Gate**, and keep arrows for diagrams and data flows.
-Always write for humans, use ASD Simplified Technical English (ASD-STE100)
-
 ## Conventions
 
 ### Build and code
@@ -185,23 +196,6 @@ Always write for humans, use ASD Simplified Technical English (ASD-STE100)
 - MongoDB field names are camelCase via a global `ConventionPack` (registered in `InfrastructureServiceCollectionExtensions`),
   except multi-word fields, which `[BsonElement]` or the raw `BsonDocument` writes in snake_case: `created_at`, `lock_id`, `password_hash`, `remote_address`, `expires_at`.
 - Markdown and YAML are linted in CI (`.markdownlint-cli2.yaml`, `.yamllint.yaml`); C# style is enforced by `.editorconfig`.
-- Linters are never run by an agent directly: no `markdownlint`, no `yamllint`.
-  The local IstarCI run of each commit runs them, and the Markdown and YAML an agent writes must pass it:
-  a finding there is fixed in a new commit, and the next run checks the fix.
-- `neatmd` may cut long Markdown lines, and every change it makes is reviewed before it is kept.
-  Only the lines that need it are changed, never a whole file reflowed.
-- Test commands are not linters.
-
-### Scripts
-
-Shell scripts are named in `snake_case`, which is the standard for bash: `sonar_bootstrap.sh`, not `sonar-bootstrap.sh`.
-
-Scripts must be committed with the executable bit set.
-A script committed as `100644` fails on a fresh clone even though it works locally:
-
-```bash
-git update-index --chmod=+x path/to/script.sh
-```
 
 ### Documentation
 
