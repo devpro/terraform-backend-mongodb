@@ -34,6 +34,8 @@ public class StateHistoryProcessor(
 {
     private const int CandidateBatchSize = 20;
 
+    private const string StateUnaffected = "The state is saved and served as usual, only this history entry is missing. ";
+
     /// <summary>
     /// Computes the next entry this worker can claim, restricted to one state when a tenant and a name are given.
     /// Returns false when there is nothing to claim.
@@ -71,40 +73,44 @@ public class StateHistoryProcessor(
         var id = entry["_id"].AsObjectId;
         var tenant = entry["tenant"].AsString;
         var name = entry["name"].AsString;
-        var serial = entry["serial"].ToInt64();
-        var savedAt = entry["saved_at"].ToUniversalTime();
+        var serial = entry[StateHistoryQueueRepository.SerialField].ToInt64();
+        var savedAt = entry[StateHistoryQueueRepository.SavedAtField].ToUniversalTime();
 
         using var activity = StateHistoryTelemetry.ActivitySource.StartActivity("compute state history");
         activity?.SetTag("tfbackend.tenant", tenant);
         activity?.SetTag("tfbackend.state.name", name);
         activity?.SetTag("tfbackend.state.serial", serial);
         activity?.SetTag("tfbackend.history.queue_entry_id", id.ToString());
-        activity?.SetTag("tfbackend.history.attempt", entry["attempts"].ToInt32());
+        activity?.SetTag("tfbackend.history.attempt", entry[StateHistoryQueueRepository.AttemptsField].ToInt32());
 
         try
         {
             // the state is read before a later entry is looked for: a write landing between the two then shows up as that later entry
             var current = await stateRepository.FindDocumentAsync(tenant, name, cancellationToken);
-            if (current == null || current["_id"] != entry["state_id"])
+            if (current == null || current["_id"] != entry[StateHistoryQueueRepository.StateIdField])
             {
                 // a tenant rename in an application sharing the database moves the state and keeps its _id, but leaves its queue entries behind:
                 // computed where they are, they would lose the change, or write it to tf_state_history under a tenant the state left
-                var moved = await stateRepository.FindDocumentByIdAsync(entry["state_id"].AsObjectId, cancellationToken);
+                var moved = await stateRepository.FindDocumentByIdAsync(entry[StateHistoryQueueRepository.StateIdField].AsObjectId, cancellationToken);
                 if (moved != null)
                 {
                     var newTenant = moved["tenant"].AsString;
                     var newName = moved["name"].AsString;
-                    logger.LogInformation(
-                        "History entries of state {Tenant}/{Name} follow the state to {NewTenant}/{NewName}",
-                        tenant, name, newTenant, newName);
-                    await queueRepository.MoveStateAsync(entry["state_id"].AsObjectId, newTenant, newName, cancellationToken);
+                    if (logger.IsEnabled(LogLevel.Information))
+                    {
+                        logger.LogInformation(
+                            "History entries of state {Tenant}/{Name} follow the state to {NewTenant}/{NewName}",
+                            tenant, name, newTenant, newName);
+                    }
+
+                    await queueRepository.MoveStateAsync(entry[StateHistoryQueueRepository.StateIdField].AsObjectId, newTenant, newName, cancellationToken);
                     await queueRepository.ReleaseAsync(id, countAttempt: false, CancellationToken.None);
                     return;
                 }
             }
 
             var after = await queueRepository.FindNextValueAsync(entry, cancellationToken)
-                ?? (current != null && current["_id"] == entry["state_id"] ? current["value"] : null);
+                ?? (current != null && current["_id"] == entry[StateHistoryQueueRepository.StateIdField] ? current[StateRepository.ValueField] : null);
 
             if (after == null)
             {
@@ -120,7 +126,7 @@ public class StateHistoryProcessor(
                 return;
             }
 
-            var beforeJson = BsonToJsonConverter.Convert(entry["value"]);
+            var beforeJson = BsonToJsonConverter.Convert(entry[StateHistoryQueueRepository.ValueField]);
             var afterJson = BsonToJsonConverter.Convert(after);
 
             var cost = DiffCostEstimator.Estimate(JsonNode.Parse(beforeJson), JsonNode.Parse(afterJson));
@@ -153,7 +159,7 @@ public class StateHistoryProcessor(
             logger.LogError(exception,
                 "History entry for state {Tenant}/{Name} at serial {Serial} could not be computed, attempt {Attempt} of {MaxAttempts}. " +
                 "Queue entry {QueueEntryId} goes back to the queue.",
-                tenant, name, serial, entry["attempts"].ToInt32(), options.MaxAttempts, id);
+                tenant, name, serial, entry[StateHistoryQueueRepository.AttemptsField].ToInt32(), options.MaxAttempts, id);
             await queueRepository.ReleaseAsync(id, countAttempt: true, CancellationToken.None);
         }
     }
@@ -168,7 +174,7 @@ public class StateHistoryProcessor(
             $"above the limit of {options.MaxDiffComparisons} set by History:MaxDiffComparisons (environment variable History__MaxDiffComparisons). " +
             $"The largest part is the array at {cost.LargestArrayPath}: {cost.LargestArrayBeforeLength} items before and {cost.LargestArrayAfterLength} after, " +
             $"of which {cost.LargestArrayBeforeDiffering} and {cost.LargestArrayAfterDiffering} differ once the items both share at the start and at the end are left out. " +
-            "The state is saved and served as usual, only this history entry is missing. " +
+            StateUnaffected +
             $"Queue entry {id} in tf_state_history_queue keeps the replaced version with the status failed: " +
             "raising the limit, then setting the status of the entry back to pending and its attempts to 0, computes it.";
 
@@ -178,7 +184,7 @@ public class StateHistoryProcessor(
             "above the limit of {MaxDiffComparisons} set by History:MaxDiffComparisons (environment variable History__MaxDiffComparisons). " +
             "The largest part is the array at {ArrayPath}: {BeforeLength} items before and {AfterLength} after, " +
             "of which {BeforeDiffering} and {AfterDiffering} differ once the items both share at the start and at the end are left out. " +
-            "The state is saved and served as usual, only this history entry is missing. " +
+            StateUnaffected +
             "Queue entry {QueueEntryId} in tf_state_history_queue keeps the replaced version with the status failed: " +
             "raising the limit, then setting the status of the entry back to pending and its attempts to 0, computes it.",
             tenant, name, serial, savedAt.ToString("O"), cost.Comparisons, estimatedMegabytes, options.MaxDiffComparisons,
@@ -198,21 +204,21 @@ public class StateHistoryProcessor(
             var id = entry["_id"].AsObjectId;
             var entryTenant = entry["tenant"].AsString;
             var entryName = entry["name"].AsString;
-            var serial = entry["serial"].ToInt64();
-            var attempts = entry["attempts"].ToInt32();
+            var serial = entry[StateHistoryQueueRepository.SerialField].ToInt64();
+            var attempts = entry[StateHistoryQueueRepository.AttemptsField].ToInt32();
 
             var error =
                 $"History entry not computed for state {entryTenant}/{entryName} at serial {serial}: " +
                 $"{attempts} attempts started and none finished within {options.ClaimTimeout}, " +
                 "which is what happens when the process stops or runs out of memory during the diff. " +
-                "The state is saved and served as usual, only this history entry is missing. " +
+                StateUnaffected +
                 $"Queue entry {id} in tf_state_history_queue keeps the replaced version with the status failed: " +
                 "setting its status back to pending and its attempts to 0 computes it again.";
             logger.LogError(
                 "History entry not computed for state {Tenant}/{Name} at serial {Serial}: " +
                 "{Attempts} attempts started and none finished within {ClaimTimeout}, " +
                 "which is what happens when the process stops or runs out of memory during the diff. " +
-                "The state is saved and served as usual, only this history entry is missing. " +
+                StateUnaffected +
                 "Queue entry {QueueEntryId} in tf_state_history_queue keeps the replaced version with the status failed: " +
                 "setting its status back to pending and its attempts to 0 computes it again.",
                 entryTenant, entryName, serial, attempts, options.ClaimTimeout, id);

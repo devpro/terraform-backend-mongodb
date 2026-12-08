@@ -321,7 +321,7 @@ public class StateHistoryTest(TestWebApplicationFactory factory)
         (await FindQueueEntriesAsync(name)).Should().BeEmpty();
     }
 
-    private async Task PostStateAsync(HttpClient client, string name, string json)
+    private static async Task PostStateAsync(HttpClient client, string name, string json)
     {
         var response = await client.PostAsync($"/{Tenant}/state/{name}",
             new StringContent(json, Encoding.UTF8, "application/json"),

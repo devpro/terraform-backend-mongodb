@@ -32,11 +32,23 @@ public class StateHistoryQueueRepository : RepositoryBase
     /// </summary>
     public const string StatusFailed = "failed";
 
+    internal const string StateIdField = "state_id";
+
+    internal const string SerialField = "serial";
+
+    internal const string SavedAtField = "saved_at";
+
+    internal const string StatusField = "status";
+
+    internal const string AttemptsField = "attempts";
+
+    internal const string ValueField = "value";
+
     private static readonly SortDefinition<BsonDocument> VersionOrder = Builders<BsonDocument>.Sort
-        .Ascending("serial").Ascending("saved_at").Ascending("_id");
+        .Ascending(SerialField).Ascending(SavedAtField).Ascending("_id");
 
     private static readonly ProjectionDefinition<BsonDocument> WithoutValue = Builders<BsonDocument>.Projection
-        .Exclude("value");
+        .Exclude(ValueField);
 
     private readonly IMongoCollection<BsonDocument> _bsonCollection;
 
@@ -61,12 +73,12 @@ public class StateHistoryQueueRepository : RepositoryBase
             ["_id"] = ObjectId.GenerateNewId(),
             ["tenant"] = tenant,
             ["name"] = name,
-            ["state_id"] = stateId,
-            ["serial"] = serial,
-            ["saved_at"] = new BsonDateTime(savedAt),
-            ["status"] = StatusPending,
-            ["attempts"] = 0,
-            ["value"] = replacedValue
+            [StateIdField] = stateId,
+            [SerialField] = serial,
+            [SavedAtField] = new BsonDateTime(savedAt),
+            [StatusField] = StatusPending,
+            [AttemptsField] = 0,
+            [ValueField] = replacedValue
         };
 
         try
@@ -103,11 +115,11 @@ public class StateHistoryQueueRepository : RepositoryBase
     {
         var filter = Builders<BsonDocument>.Filter.And(
             Unfinished(now, options),
-            Builders<BsonDocument>.Filter.Lt("attempts", options.MaxAttempts),
+            Builders<BsonDocument>.Filter.Lt(AttemptsField, options.MaxAttempts),
             StateFilter(tenant, name));
         return await _bsonCollection.Find(filter)
             .Project(WithoutValue)
-            .Sort(Builders<BsonDocument>.Sort.Ascending("saved_at"))
+            .Sort(Builders<BsonDocument>.Sort.Ascending(SavedAtField))
             .Limit(limit)
             .ToListAsync(cancellationToken);
     }
@@ -120,7 +132,7 @@ public class StateHistoryQueueRepository : RepositoryBase
     {
         var filter = Builders<BsonDocument>.Filter.And(
             Unfinished(now, options),
-            Builders<BsonDocument>.Filter.Gte("attempts", options.MaxAttempts),
+            Builders<BsonDocument>.Filter.Gte(AttemptsField, options.MaxAttempts),
             StateFilter(tenant, name));
         return await _bsonCollection.Find(filter)
             .Project(WithoutValue)
@@ -134,7 +146,7 @@ public class StateHistoryQueueRepository : RepositoryBase
     {
         var filter = Builders<BsonDocument>.Filter.And(
             GetFilter(tenant, name),
-            Builders<BsonDocument>.Filter.Ne("status", StatusFailed));
+            Builders<BsonDocument>.Filter.Ne(StatusField, StatusFailed));
         return await _bsonCollection.Find(filter)
             .Project(WithoutValue)
             .Sort(VersionOrder)
@@ -149,12 +161,12 @@ public class StateHistoryQueueRepository : RepositoryBase
     {
         var filter = Builders<BsonDocument>.Filter.And(
             Builders<BsonDocument>.Filter.Eq("_id", entry["_id"]),
-            Builders<BsonDocument>.Filter.Eq("status", entry["status"]),
-            Builders<BsonDocument>.Filter.Eq("attempts", entry["attempts"]));
+            Builders<BsonDocument>.Filter.Eq(StatusField, entry[StatusField]),
+            Builders<BsonDocument>.Filter.Eq(AttemptsField, entry[AttemptsField]));
         var update = Builders<BsonDocument>.Update
-            .Set("status", StatusProcessing)
+            .Set(StatusField, StatusProcessing)
             .Set("claimed_at", new BsonDateTime(now))
-            .Inc("attempts", 1);
+            .Inc(AttemptsField, 1);
         return await _bsonCollection.FindOneAndUpdateAsync(filter, update,
             new FindOneAndUpdateOptions<BsonDocument> { ReturnDocument = ReturnDocument.After },
             cancellationToken);
@@ -165,24 +177,24 @@ public class StateHistoryQueueRepository : RepositoryBase
     /// </summary>
     public async Task<BsonValue?> FindNextValueAsync(BsonDocument entry, CancellationToken cancellationToken)
     {
-        var serial = entry["serial"];
-        var savedAt = entry["saved_at"];
+        var serial = entry[SerialField];
+        var savedAt = entry[SavedAtField];
         var filter = Builders<BsonDocument>.Filter.And(
             GetFilter(entry["tenant"].AsString, entry["name"].AsString),
             Builders<BsonDocument>.Filter.Or(
-                Builders<BsonDocument>.Filter.Gt("serial", serial),
+                Builders<BsonDocument>.Filter.Gt(SerialField, serial),
                 Builders<BsonDocument>.Filter.And(
-                    Builders<BsonDocument>.Filter.Eq("serial", serial),
-                    Builders<BsonDocument>.Filter.Gt("saved_at", savedAt)),
+                    Builders<BsonDocument>.Filter.Eq(SerialField, serial),
+                    Builders<BsonDocument>.Filter.Gt(SavedAtField, savedAt)),
                 Builders<BsonDocument>.Filter.And(
-                    Builders<BsonDocument>.Filter.Eq("serial", serial),
-                    Builders<BsonDocument>.Filter.Eq("saved_at", savedAt),
+                    Builders<BsonDocument>.Filter.Eq(SerialField, serial),
+                    Builders<BsonDocument>.Filter.Eq(SavedAtField, savedAt),
                     Builders<BsonDocument>.Filter.Gt("_id", entry["_id"]))));
         var next = await _bsonCollection.Find(filter)
-            .Project(Builders<BsonDocument>.Projection.Include("value"))
+            .Project(Builders<BsonDocument>.Projection.Include(ValueField))
             .Sort(VersionOrder)
             .FirstOrDefaultAsync(cancellationToken);
-        return next?["value"];
+        return next?[ValueField];
     }
 
     /// <summary>
@@ -193,7 +205,7 @@ public class StateHistoryQueueRepository : RepositoryBase
         var update = Builders<BsonDocument>.Update
             .Set("tenant", tenant)
             .Set("name", name);
-        await _bsonCollection.UpdateManyAsync(Builders<BsonDocument>.Filter.Eq("state_id", stateId), update,
+        await _bsonCollection.UpdateManyAsync(Builders<BsonDocument>.Filter.Eq(StateIdField, stateId), update,
             cancellationToken: cancellationToken);
     }
 
@@ -203,7 +215,7 @@ public class StateHistoryQueueRepository : RepositoryBase
     public async Task MarkFailedAsync(ObjectId id, string error, CancellationToken cancellationToken)
     {
         var update = Builders<BsonDocument>.Update
-            .Set("status", StatusFailed)
+            .Set(StatusField, StatusFailed)
             .Set("error", error);
         await _bsonCollection.UpdateOneAsync(Builders<BsonDocument>.Filter.Eq("_id", id), update, cancellationToken: cancellationToken);
     }
@@ -214,17 +226,17 @@ public class StateHistoryQueueRepository : RepositoryBase
     public async Task ReleaseAsync(ObjectId id, bool countAttempt, CancellationToken cancellationToken)
     {
         var update = Builders<BsonDocument>.Update
-            .Set("status", StatusPending)
+            .Set(StatusField, StatusPending)
             .Unset("claimed_at");
         if (!countAttempt)
         {
-            update = update.Inc("attempts", -1);
+            update = update.Inc(AttemptsField, -1);
         }
 
         await _bsonCollection.UpdateOneAsync(
             Builders<BsonDocument>.Filter.And(
                 Builders<BsonDocument>.Filter.Eq("_id", id),
-                Builders<BsonDocument>.Filter.Eq("status", StatusProcessing)),
+                Builders<BsonDocument>.Filter.Eq(StatusField, StatusProcessing)),
             update, cancellationToken: cancellationToken);
     }
 
@@ -235,9 +247,9 @@ public class StateHistoryQueueRepository : RepositoryBase
 
     private static FilterDefinition<BsonDocument> Unfinished(DateTime now, StateHistoryOptions options) =>
         Builders<BsonDocument>.Filter.Or(
-            Builders<BsonDocument>.Filter.Eq("status", StatusPending),
+            Builders<BsonDocument>.Filter.Eq(StatusField, StatusPending),
             Builders<BsonDocument>.Filter.And(
-                Builders<BsonDocument>.Filter.Eq("status", StatusProcessing),
+                Builders<BsonDocument>.Filter.Eq(StatusField, StatusProcessing),
                 Builders<BsonDocument>.Filter.Lt("claimed_at", new BsonDateTime(now - options.ClaimTimeout))));
 
     private static FilterDefinition<BsonDocument> StateFilter(string? tenant, string? name) =>

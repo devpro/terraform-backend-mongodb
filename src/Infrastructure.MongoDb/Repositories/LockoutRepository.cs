@@ -64,9 +64,9 @@ public class LockoutRepository : RepositoryBase, ILockoutRepository
             })
         };
 
-        var documents = await GetCollection<BsonDocument>()
-            .Aggregate(PipelineDefinition<BsonDocument, BsonDocument>.Create(pipeline))
-            .ToListAsync();
+        using var cursor = await GetCollection<BsonDocument>()
+            .AggregateAsync(PipelineDefinition<BsonDocument, BsonDocument>.Create(pipeline));
+        var documents = await cursor.ToListAsync();
 
         var failures = 0;
         UserModel? user = null;
