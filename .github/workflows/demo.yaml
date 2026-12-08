@@ -15,9 +15,7 @@ permissions:
 jobs:
   git-check:
     name: Git
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-git-check.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
-    with:
-      workflow-parts-version: 3383097f9def1240f0da277934cd3b8af5e88a9b
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-git-check.yml@70ebe1d607ec3bf7316b8b3ccdde4ed3d860258d
 
   deploy-samples:
     name: "Demo ${{ matrix.name }}"
@@ -29,12 +27,11 @@ jobs:
             directory: docker-nginx
           - name: Local Files
             directory: local-files
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-terraform-deployment.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-terraform-deployment.yml@70ebe1d607ec3bf7316b8b3ccdde4ed3d860258d
     with:
       environment: demo
       working-directory: samples/${{ matrix.directory }}
       tfbackend-project: "${{ matrix.directory }}-${{ needs.git-check.outputs.branch-slug }}"
-      workflow-parts-version: 3383097f9def1240f0da277934cd3b8af5e88a9b
     secrets:
       atlas-groupid: ${{ secrets.ATLAS_GROUP_ID }}
       atlas-privatekey: ${{ secrets.ATLAS_PRIVATE_KEY }}
