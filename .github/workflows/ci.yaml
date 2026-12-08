@@ -30,19 +30,19 @@ permissions:
 jobs:
   git-check:
     name: Git
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-git-check.yml@70ebe1d607ec3bf7316b8b3ccdde4ed3d860258d
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-git-check.yml@cab5721c896a7929bb84381a391df161e70facc9
     with:
       version-file: Directory.Build.props
 
   markup-lint:
     name: Markup
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-markup-lint.yml@70ebe1d607ec3bf7316b8b3ccdde4ed3d860258d
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-markup-lint.yml@cab5721c896a7929bb84381a391df161e70facc9
 
   code-quality:
     name: Code
     needs: git-check
     if: needs.git-check.outputs.changed == 'true' || (github.event_name == 'workflow_dispatch' && inputs.run-code-quality)
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-dotnet-quality.yml@70ebe1d607ec3bf7316b8b3ccdde4ed3d860258d
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-dotnet-quality.yml@cab5721c896a7929bb84381a391df161e70facc9
     with:
       custom-commands: |
         ./scripts/install_ci_tools.sh
@@ -67,7 +67,7 @@ jobs:
     name: Image
     needs: git-check
     if: needs.git-check.outputs.changed == 'true' || (github.event_name == 'workflow_dispatch' && inputs.run-image-scan)
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-container-scan.yml@70ebe1d607ec3bf7316b8b3ccdde4ed3d860258d
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-container-scan.yml@cab5721c896a7929bb84381a391df161e70facc9
     with:
       image-definition: "src/WebApi/Dockerfile"
       image-name: ${{ vars.CONTAINER_IMAGE_NAME }}
