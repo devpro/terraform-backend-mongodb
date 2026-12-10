@@ -6,6 +6,16 @@ tasks:
     cmds:
       - task --list
 
+  # pkg.yaml takes the release version from VersionPrefix, so a change meant for release bumps first.
+  dev:bump:
+    desc: Bump VersionPrefix in Directory.Build.props to the next patch version
+    cmds:
+      - |
+        version=$(sed -n -E 's#.*<VersionPrefix>([0-9]+\.[0-9]+\.[0-9]+)</VersionPrefix>.*#\1#p' Directory.Build.props)
+        next="${version%.*}.$(( ${version##*.} + 1 ))"
+        sed -i -E "s#<VersionPrefix>${version}</VersionPrefix>#<VersionPrefix>${next}</VersionPrefix>#" Directory.Build.props
+        echo "VersionPrefix ${version} > ${next}"
+
   ci:setup:
     desc: Register the repository with the IstarCI daemon and gate git push on its runs
     cmds:

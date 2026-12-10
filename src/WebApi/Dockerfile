@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
 
-FROM registry.suse.com/bci/dotnet-aspnet:10.0.15 AS base
+FROM registry.suse.com/bci/dotnet-aspnet:10.0.15@sha256:dcfe36942119ec70233ae4dabb5409bd86e9ae688974935410ce19b71e777573 AS base
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
 
-FROM registry.suse.com/bci/dotnet-sdk:10.0.15 AS build
+FROM registry.suse.com/bci/dotnet-sdk:10.0.15@sha256:ca5c90e106ae7a211de12e02a7ac0a15f6e713df4c349261bdaec57386f8609f AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ./Directory.*.props .
@@ -19,7 +19,7 @@ ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 RUN dotnet publish "src/WebApi/WebApi.csproj" --no-build -c "$BUILD_CONFIGURATION" -o /app/publish /p:UseAppHost=false
 
-FROM registry.suse.com/bci/python:3.14 AS otel-fetch
+FROM registry.suse.com/bci/python:3.14@sha256:5ee77207d55d42d760ade2f24418dc01c216f2bfde0c5ce14977137d4f59dd2e AS otel-fetch
 ARG OTEL_VERSION=1.20.0
 WORKDIR /tmp
 ADD --chmod=644 \
