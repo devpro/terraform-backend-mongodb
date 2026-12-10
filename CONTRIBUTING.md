@@ -18,7 +18,6 @@ Name                           | Description
 `MongoDB.Driver`               | MongoDB .NET Driver (includes BSON)
 `Scalar.AspNetCore`            | OpenAPI web UI
 `SystemTextJson.JsonDiffPatch` | JSON diffs for state history
-`Withywoods.Configuration`     | Configuration helpers
 
 The architecture is described in [docs/architecture.md](docs/architecture.md),
 and follows the Terraform [HTTP backend](https://developer.hashicorp.com/terraform/language/backend/http)
