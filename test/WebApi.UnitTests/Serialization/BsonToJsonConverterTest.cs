@@ -8,8 +8,7 @@ namespace Devpro.TerraformBackend.WebApi.UnitTests.Serialization;
 /// <summary>
 /// The other pure half of H2: rendering a stored BSON value back as plain JSON.
 /// <para>
-/// This is what replaced <c>BsonValue.ToJson()</c>,
-/// which emitted MongoDB Extended JSON and turned a non-finite <c>Double</c> or a <c>Decimal128</c> into a <c>$</c>-prefixed object instead of a number.
+/// <c>BsonValue.ToJson()</c> emits MongoDB Extended JSON and turns a non-finite <c>Double</c> or a <c>Decimal128</c> into a <c>$</c>-prefixed object instead of a number.
 /// These tests check the renderer directly, without a stored document or an HTTP response to read it back through.
 /// </para>
 /// </summary>
@@ -17,9 +16,9 @@ namespace Devpro.TerraformBackend.WebApi.UnitTests.Serialization;
 public class BsonToJsonConverterTest
 {
     [Theory]
-    [InlineData(1000.0, "1000.0")] // a whole-numbered double must stay distinguishable from an integer
+    [InlineData(1000.0, "1000.0")] // keeps a fractional marker so a whole-numbered double stays distinguishable from an integer
     [InlineData(-2.25, "-2.25")]
-    [InlineData(0.1, "0.1")] // the shortest form that reads back as the same double, not seventeen digits
+    [InlineData(0.1, "0.1")] // uses the shortest form that reads back as the same double, not seventeen digits
     public void Convert_WithADouble_WritesItAsPlainJson(double value, string expected)
     {
         BsonToJsonConverter.Convert(new BsonDouble(value)).Should().Be(expected);

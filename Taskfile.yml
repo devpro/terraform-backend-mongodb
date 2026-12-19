@@ -6,7 +6,7 @@ tasks:
     cmds:
       - task --list
 
-  # pkg.yaml takes the release version from VersionPrefix, so a change meant for release bumps first.
+  # bumps VersionPrefix first, because pkg.yaml reads the release version from it
   dev:bump:
     desc: Bump VersionPrefix in Directory.Build.props to the next patch version
     cmds:
@@ -32,7 +32,7 @@ tasks:
     cmds:
       - istarci logs "{{.ROOT_DIR}}" {{.CLI_ARGS}}
 
-  # Fallback for IstarCI development only: runs the daemon from a clone (ISTARCI_DIR, default ~/repos/istarci), without installing the package.
+  # runs the daemon from a clone (ISTARCI_DIR, default ~/repos/istarci) without installing the package, for IstarCI development only
   ci:from-clone:
     desc: Run the CI pipeline of the last commit once, from an IstarCI clone
     cmds:

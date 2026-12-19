@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Installs what the tests need without sudo, which a container runner lacks, into the temporary directory of the job.
-# A tool already on the path, as on a GitHub-hosted runner, is left as it is.
+# installs test tools without sudo into the job's temporary directory, leaving tools already on PATH unchanged
 
 TOOLS_HOME="${RUNNER_TEMP:-$(mktemp -d)}"
 mkdir -p "${TOOLS_HOME}/bin"
@@ -14,18 +13,18 @@ fi
 if ! command -v terraform &> /dev/null; then
   echo "Install Terraform"
   terraform_version="1.17.2"
-  # Pinned from the SHA256SUMS that HashiCorp signs, since a checksum fetched from the same server proves nothing the download does not.
+  # pins the checksum from HashiCorp's signed SHA256SUMS, because a checksum fetched from the same server proves nothing the download does not
   terraform_sha256="e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b"
   curl -fsSL --proto "=https" --tlsv1.2 -o "${TOOLS_HOME}/terraform.zip" "https://releases.hashicorp.com/terraform/${terraform_version}/terraform_${terraform_version}_linux_amd64.zip"
   echo "${terraform_sha256}  ${TOOLS_HOME}/terraform.zip" | sha256sum --check --strict
-  # The image has no unzip, and PowerShell is on both kinds of runner.
+  # extracts with PowerShell, because the image has no unzip and pwsh is available on both kinds of runner
   pwsh -NoProfile -Command "Expand-Archive -Force -Path '${TOOLS_HOME}/terraform.zip' -DestinationPath '${TOOLS_HOME}/bin'"
   chmod +x "${TOOLS_HOME}/bin/terraform"
 fi
 
 if ! command -v htpasswd &> /dev/null; then
   echo "Install htpasswd"
-  # apt keeps its lists in a directory of the job, which is what lets it run without root.
+  # stores apt state in a directory of the job, so apt-get runs without root
   apt_dir="${TOOLS_HOME}/apt"
   mkdir -p "${apt_dir}/lists/partial" "${apt_dir}/cache/archives/partial" "${apt_dir}/root"
   apt_options=(-o "Dir::State::Lists=${apt_dir}/lists" -o "Dir::Cache=${apt_dir}/cache" -o "Dir::Cache::Archives=${apt_dir}/cache/archives" -o Debug::NoLocking=1 -o "APT::Sandbox::User=$(id -un)")

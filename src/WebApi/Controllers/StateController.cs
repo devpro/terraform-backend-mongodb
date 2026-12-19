@@ -105,7 +105,7 @@ public class StateController(IStateRepository stateRepository, IStateLockReposit
         var entry = await stateLockRepository.CreateAsync(input, cancellationToken);
         if (entry == null)
         {
-            // another run acquired the lock between the check above and the insert
+            // returns the existing lock when another run acquired it between the check above and the insert
             var concurrentLock = await stateLockRepository.FindOneAsync(tenant, name, cancellationToken);
             return Conflict(concurrentLock ?? input);
         }

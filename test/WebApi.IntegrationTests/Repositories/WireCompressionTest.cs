@@ -34,7 +34,7 @@ public class WireCompressionTest(TestWebApplicationFactory factory)
         }.ToMongoUrl().Url;
         var client = CreateClient(isAuthorizationNeeded: true,
             builderConfiguration: builder => builder.UseSetting("DatabaseSettings:ConnectionString", connectionString));
-        // large enough to span several deflate blocks, and varied enough not to collapse into one
+        // builds a payload large and varied enough to span several deflate blocks without collapsing into one
         var payload = string.Concat(Enumerable.Range(0, 20_000).Select(i => $"value-{i * 7919L % 100_003};"));
         var state = new { version = 4, terraform_version = "1.9.0", serial = 1, lineage = name, outputs = new { payload }, resources = Array.Empty<object>() };
         var before = await ReadZlibBytesAsync();
@@ -49,7 +49,7 @@ public class WireCompressionTest(TestWebApplicationFactory factory)
         var content = BsonDocument.Parse(await found.Content.ReadAsStringAsync(cancellationToken));
         content["outputs"]["payload"].AsString.Should().Be(payload);
 
-        // a server that refuses zlib leaves the exchange uncompressed, and the round trip would then prove nothing
+        // checks server compression counters, because a server that refuses zlib still passes the round trip uncompressed
         var after = await ReadZlibBytesAsync();
         (after.Received - before.Received).Should().BeGreaterThan(payload.Length, "the state is sent compressed");
         (after.Sent - before.Sent).Should().BeGreaterThan(payload.Length, "the state is read back compressed");

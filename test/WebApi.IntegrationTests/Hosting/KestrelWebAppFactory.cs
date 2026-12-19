@@ -31,16 +31,15 @@ public class KestrelWebAppFactory<TEntryPoint> : WebApplicationFactory<TEntryPoi
     {
         if (_serverPort != 0) return;
 
-        // forces Kestrel binding
+        // starts Kestrel before reading the address feature, so the dynamic port is bound
         StartServer();
 
-        // extracts dynamic port
         var server = Services.GetRequiredService<IServer>();
         var addressesFeature = server.Features.Get<IServerAddressesFeature>();
         var address = addressesFeature?.Addresses.FirstOrDefault()
                       ?? throw new InvalidOperationException("No bound address found.");
 
-        // parses port (address may be "http://[::]:51234")
+        // parses with Uri, because an IPv6 address such as "http://[::]:51234" contains colons
         var uri = new Uri(address);
         _serverPort = uri.Port;
     }

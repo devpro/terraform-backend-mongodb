@@ -31,7 +31,7 @@ internal sealed class StateHistoryWorker(IServiceScopeFactory scopeFactory, Stat
             }
             catch (Exception exception)
             {
-                // an unhandled exception would stop the host, and with it every state write
+                // catches unhandled exceptions so a queue error does not stop the host and every state write
                 logger.LogError(exception, "The history queue could not be read, next attempt in {PollInterval}.", PollInterval);
                 processed = false;
             }

@@ -178,16 +178,9 @@ public abstract class ScenarioBase(TestKestrelWebAppFactory factory, ITestOutput
     }
 
     /// <summary>
-    /// Executes a Terraform command with optional env vars and timeout.
-    /// Returns output, error, and exit code for inspection.
+    /// Executes a Terraform command with optional environment variables and timeout, returning output, error and exit code.
     /// </summary>
-    /// <param name="workingDirectory"></param>
-    /// <param name="command">Terraform command (e.g., "init", "plan -out=plan.tfplan", "apply plan.tfplan")</param>
-    /// <param name="environmentVariables"></param>
-    /// <param name="timeout"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    /// <exception cref="TimeoutException"></exception>
+    /// <param name="command">Terraform command, for example "init", "plan -out=plan.tfplan", or "apply plan.tfplan".</param>
     private static async Task<(string StdOut, string StdErr, int ExitCode)> ExecuteAsync(
         string workingDirectory,
         string command,

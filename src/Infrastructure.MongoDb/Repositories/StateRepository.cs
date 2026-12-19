@@ -56,12 +56,11 @@ public class StateRepository : RepositoryBase, IStateRepository
 
     public async Task CreateAsync(string tenant, string name, string jsonInput, CancellationToken cancellationToken = default)
     {
-        // parsed before anything else, so that malformed JSON fails as a JsonException here rather than reaching the driver,
-        // which is what keeps a bad request distinguishable from an oversized one
+        // parses input first, so malformed JSON throws JsonException before reaching the driver and stays distinguishable from an oversized state
         var value = JsonToBsonConverter.Convert(jsonInput);
 
         var savedAt = DateTime.UtcNow;
-        // no _id: a replacement keeps the _id of the document it replaces, and an upsert generates one
+        // omits _id, so a replacement keeps the existing _id and an upsert generates one
         var document = new BsonDocument
         {
             ["tenant"] = tenant,
@@ -87,13 +86,12 @@ public class StateRepository : RepositoryBase, IStateRepository
         }
         catch (FormatException exception)
         {
-            // the driver refuses to serialise a command above the message limit,
-            // and by this point the input has already parsed as JSON, so a format failure here can only be the size
+            // maps a driver format failure to StateTooLargeException, because valid JSON fails here only when the command exceeds the message limit
             throw new StateTooLargeException(MaxDocumentSizeInBytes, exception);
         }
         catch (MongoCommandException exception) when (exception.Code == BsonObjectTooLargeCode)
         {
-            // the server refuses a replacement above the document limit that still fits in a command
+            // maps a server document-size error to StateTooLargeException when a replacement fits in a command but exceeds the document limit
             throw new StateTooLargeException(MaxDocumentSizeInBytes, exception);
         }
 
@@ -147,7 +145,7 @@ public class StateRepository : RepositoryBase, IStateRepository
             ? await _bsonCollection.FindOneAndReplaceAsync(filter, document, ReplaceReturningPrevious, cancellationToken)
             : await _bsonCollection.FindOneAndReplaceAsync(session, filter, document, ReplaceReturningPrevious, cancellationToken);
 
-        // a first write has nothing to diff against, and an identical write has no change
+        // skips queuing on a first write or an identical write, because there is no change to diff
         if (replaced == null || replaced[ValueField].Equals(document[ValueField])) return false;
 
         return await _queueRepository.EnqueueAsync(session, replaced["_id"].AsObjectId, tenant, name, savedAt, replaced[ValueField],

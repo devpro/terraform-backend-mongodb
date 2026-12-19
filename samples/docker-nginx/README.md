@@ -24,7 +24,7 @@ Initialize from the sample directory:
 
 ```bash
 cd samples/docker-nginx
-export TFBACKEND_URL="http://localhost:5293"  # 9001 with docker compose
+export TFBACKEND_URL="http://localhost:5293"  # uses port 9001 with docker compose
 export TF_HTTP_ADDRESS="$TFBACKEND_URL/dummy/state/docker-nginx"
 export TF_HTTP_LOCK_ADDRESS="$TFBACKEND_URL/dummy/state/docker-nginx/lock"
 export TF_HTTP_UNLOCK_ADDRESS="$TFBACKEND_URL/dummy/state/docker-nginx/lock"

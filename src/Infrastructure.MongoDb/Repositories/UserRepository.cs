@@ -56,8 +56,8 @@ public class UserRepository : RepositoryBase, IUserRepository
         }
         catch (Exception exception) when (exception is BCrypt.Net.SaltParseException or ArgumentException)
         {
-            // a stored hash that is missing or does not parse is refused like a wrong password, after the same verify cost, rather than answered with a 500;
-            // the account is named by its identifier, since the username is the one field a caller may have put a password in
+            // refuses a missing or malformed stored hash like a wrong password after the same verify cost, instead of answering 500;
+            // logs only the account ID, because a caller may have put a password in the username field
             Logger.LogError(exception, "The stored password hash of user {UserId} is not a valid BCrypt hash", user.Id);
             BCrypt.Net.BCrypt.Verify(password, DummyPasswordHash);
             return null;

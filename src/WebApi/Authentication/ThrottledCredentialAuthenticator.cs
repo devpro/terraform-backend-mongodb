@@ -41,13 +41,13 @@ public sealed class ThrottledCredentialAuthenticator(
     {
         var addressKey = Describe(remoteAddress);
 
-        // the cache holds the hash the password was verified against, never the user:
-        // a cached user would keep its tenant after a rename or a move, and stay valid after a deletion, until the entry expires
+        // stores only the verified password hash in the cache,
+        // because a cached user would keep a stale tenant after a rename or stay valid after deletion until expiry
         var credentialKey = CredentialKey(username, password);
         cache.TryGetValue<string>(credentialKey, out var verifiedHash);
 
-        // a hit reads the user together with the counter, in the one request the counter alone costs:
-        // the lockout is checked before a hit is accepted, or a locked-out caller could test guesses against the cache without limit
+        // reads the user and the lockout counter in one request and checks the lockout before accepting a hit,
+        // so a locked-out caller cannot test guesses against the cache without limit
         int failures;
         UserModel? current = null;
         if (verifiedHash is not null)
@@ -67,9 +67,8 @@ public sealed class ThrottledCredentialAuthenticator(
             return AuthenticationOutcome.LockedOut;
         }
 
-        // only successful verifications are cached, so a wrong password always pays the BCrypt cost and always reaches the counter below:
-        // the cache must never become a way to skip the lockout
-        // a user deleted, or a hash changed since the verify, sends the credential through BCrypt again
+        // accepts a cache hit only when the user still exists with the same hash,
+        // because only successful verifications enter the cache and a deleted user or changed hash must verify through BCrypt again
         if (verifiedHash is not null)
         {
             if (current is not null && current.PasswordHash == verifiedHash)
@@ -80,8 +79,8 @@ public sealed class ThrottledCredentialAuthenticator(
             cache.Remove(credentialKey);
         }
 
-        // the attempt is counted before it is verified, and the counter cleared on success, so that guesses sent together are each checked against a count that includes the others:
-        // counted after the verify, every guess in flight passes the check above with the same stale count, and a parallel burst gets far more than its allowance
+        // counts the attempt before verifying and clears it on success, so concurrent guesses see each other in the count;
+        // counting after verifying would let a parallel burst pass the check above with the same stale count
         var attempt = await lockoutRepository.RecordFailureAsync(username, addressKey, configuration.LockoutDuration);
         if (attempt > configuration.MaxFailedAttempts)
         {

@@ -48,7 +48,7 @@ jobs:
         with:
           path: site
 
-  # a job of its own, so that the build tools never run with the rights to deploy
+  # runs deployment in its own job, so the build tools never hold deploy permissions
   deploy:
     name: Docs / Deploy
     needs: build

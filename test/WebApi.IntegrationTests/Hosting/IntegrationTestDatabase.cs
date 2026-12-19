@@ -12,7 +12,7 @@ namespace Devpro.TerraformBackend.WebApi.IntegrationTests.Hosting;
 /// </para>
 /// <para>
 /// This does not weaken <see cref="TestDatabaseGuard"/>.
-/// What the guard exists to prevent is the *silent* fallback to the host's own <c>appsettings.Development.json</c>,
+/// What the guard exists to prevent is the silent fallback to the host's own <c>appsettings.Development.json</c>,
 /// that is <c>tfbackend_dev</c>, the database the maintainer browses and works in.
 /// The name resolved here is pushed into the host's configuration by <see cref="TestHostConfiguration"/> precisely so that fallback cannot happen,
 /// and an explicitly configured <c>dev</c> or <c>prod</c> name still fails fast.

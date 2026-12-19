@@ -23,7 +23,7 @@ Initialize from the sample directory:
 
 ```bash
 cd samples/local-files
-export TFBACKEND_URL="http://localhost:5293"  # 9001 with docker compose
+export TFBACKEND_URL="http://localhost:5293"  # uses port 9001 with docker compose
 export TF_HTTP_ADDRESS="$TFBACKEND_URL/dummy/state/local-files"
 export TF_HTTP_LOCK_ADDRESS="$TFBACKEND_URL/dummy/state/local-files/lock"
 export TF_HTTP_UNLOCK_ADDRESS="$TFBACKEND_URL/dummy/state/local-files/lock"

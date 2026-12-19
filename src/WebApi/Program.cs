@@ -18,10 +18,10 @@ builder.Services.AddTrustedProxies(configuration);
 
 var app = builder.Build();
 
-// first, so that the lockout and the failure log see the client rather than the reverse proxy
+// runs first, so the lockout and the failure log see the client rather than the reverse proxy
 app.UseForwardedHeaders();
 
-// a state holds every secret of its workspace in the clear, so no response is kept by a cache between Terraform and the backend
+// disables response caching, because a state holds every workspace secret in the clear
 app.Use((context, next) =>
 {
     context.Response.Headers.CacheControl = "no-store";
@@ -29,8 +29,8 @@ app.Use((context, next) =>
     return next(context);
 });
 
-// called explicitly, since the framework otherwise inserts both ahead of everything in this file,
-// and the credential would be checked, and its failure counted, before the forwarded address is applied
+// registers both explicitly after forwarded headers, because the framework otherwise inserts them first
+// and checks credentials before applying the client address
 app.UseAuthentication();
 app.UseAuthorization();
 

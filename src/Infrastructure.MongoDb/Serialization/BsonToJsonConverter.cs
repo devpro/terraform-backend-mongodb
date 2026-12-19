@@ -62,8 +62,7 @@ public static class BsonToJsonConverter
                 builder.Append(value.AsDecimal128.ToString());
                 break;
             default:
-                // every value in tf_state came from the JSON a client sent, so nothing else should occur;
-                // falling back keeps an unexpected document readable rather than failing the request
+                // falls back to string rendering for unexpected BSON types, so a document written outside the API stays readable instead of failing the request
                 WriteString(builder, value.ToString() ?? string.Empty);
                 break;
         }
@@ -117,7 +116,7 @@ public static class BsonToJsonConverter
         var text = value.ToString("R", CultureInfo.InvariantCulture);
         builder.Append(text);
 
-        // a whole-numbered double must keep a marker of being fractional, or it reads back as an integer
+        // keeps a fractional marker on a whole-numbered double, so it does not read back as an integer
         if (text.IndexOfAny(['.', 'e', 'E']) < 0)
         {
             builder.Append(".0");

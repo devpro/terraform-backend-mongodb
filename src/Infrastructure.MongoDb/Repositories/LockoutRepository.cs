@@ -41,7 +41,7 @@ public class LockoutRepository : RepositoryBase, ILockoutRepository
     {
         var now = DateTime.UtcNow;
 
-        // raw BSON stages reference the stored field names: remote_address and expires_at, not the BsonElement-mapped properties
+        // uses the stored field names remote_address and expires_at, because raw BSON stages bypass BsonElement mapping
         var pipeline = new BsonDocument[]
         {
             new("$match", new BsonDocument
@@ -98,8 +98,7 @@ public class LockoutRepository : RepositoryBase, ILockoutRepository
         var now = DateTime.UtcNow;
         var expiry = now + lockoutDuration;
 
-        // this pipeline stage is raw BSON rather than a typed builder expression,
-        // so it references the actual stored field names directly: remote_address and expires_at, not the BsonElement-mapped properties
+        // uses the stored field names remote_address and expires_at, because a raw BSON pipeline stage bypasses BsonElement mapping
         var stillOpen = new BsonDocument("$cond", new BsonDocument
         {
             ["if"] = new BsonDocument("$gt", new BsonArray { "$expires_at", now }),
