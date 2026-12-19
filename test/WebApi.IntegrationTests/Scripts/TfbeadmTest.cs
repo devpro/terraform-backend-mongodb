@@ -26,7 +26,7 @@ public class TfbeadmTest(TestWebApplicationFactory factory)
     : IntegrationTestBase(factory)
 {
     /// <summary>
-    /// Every character that broke one of the hops between the shell and the stored document.
+    /// Every character that breaks a hop between the shell and the stored document when interpolated.
     /// </summary>
     private const string AwkwardPassword = @"pa'ss$w ord\""x";
 

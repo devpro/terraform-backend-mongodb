@@ -11,9 +11,7 @@ variable "revision" {
   default = 1
 }
 
-# terraform_data ships with Terraform itself, so this needs no provider credentials.
-# Its "input" attribute is typed any, so whatever shape is assigned here lands in the state exactly as written,
-# which is what a real provider attribute does and no C# class in this repository models.
+# uses terraform_data so no provider credentials are needed, and its "any"-typed input stores the exact nested shape that no C# class models
 locals {
   complex_payload = {
     metadata = {
@@ -35,7 +33,7 @@ locals {
       min        = 1
       max        = 50
       target     = 12.5
-      # beyond Int64, produced by a real apply rather than a constructed payload
+      # exceeds Int64, so a real apply produces the large-integer shape rather than a hand-built payload
       identifier = 123456789012345678901234567890
     }
   }

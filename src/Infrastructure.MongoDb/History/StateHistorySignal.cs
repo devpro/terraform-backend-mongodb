@@ -22,7 +22,7 @@ public sealed class StateHistorySignal : IDisposable
         }
         catch (SemaphoreFullException)
         {
-            // already signalled, and one wake-up drains every entry
+            // ignores the full semaphore, because one wake-up drains every entry
         }
     }
 

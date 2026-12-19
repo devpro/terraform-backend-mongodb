@@ -51,7 +51,7 @@ public class ComplexStateScenarioTest(TestKestrelWebAppFactory kestrelWebAppFact
         created["network"]["subnets"].AsBsonArray[0]["public"].AsBoolean.Should().BeTrue();
         created["network"]["subnets"].AsBsonArray[1]["capacity"].AsInt32.Should().Be(65534);
         created["scaling"]["target"].AsDouble.Should().Be(12.5);
-        // the same shape as the H2 finding, produced by a real apply rather than a constructed payload
+        // checks the H2 large-integer shape produced by a real apply rather than a constructed payload
         created["scaling"]["identifier"].BsonType.Should().Be(BsonType.Decimal128);
         created["scaling"]["identifier"].AsDecimal128.Should().Be(Decimal128.Parse("123456789012345678901234567890"));
 
@@ -89,7 +89,7 @@ public class ComplexStateScenarioTest(TestKestrelWebAppFactory kestrelWebAppFact
     /// <summary>
     /// Finds <c>terraform_data.complex_state</c> by resource type and name, an aggregation over the array rather than a positional index.
     /// <para>
-    /// The state's <c>resources</c> array is not in declaration order, Terraform wrote it alphabetically by resource type in this run,
+    /// The state's <c>resources</c> array has no guaranteed declaration order (Terraform orders it alphabetically by resource type),
     /// so indexing into it would be as fragile as the query pattern the storage contract exists to avoid.
     /// </para>
     /// </summary>
@@ -112,8 +112,7 @@ public class ComplexStateScenarioTest(TestKestrelWebAppFactory kestrelWebAppFact
                 ["value.resources.name"] = "complex_state"
             }),
             new("$unwind", "$value.resources.instances"),
-            // terraform_data.input and .output are typed "any", so the JSON state wraps them as {value, type} rather than storing the payload directly;
-            // "value" is the plain nested object that was assigned
+            // unwraps "value" because terraform_data.input and .output are typed "any", so Terraform stores them as {value, type}
             new("$replaceRoot", new BsonDocument("newRoot", "$value.resources.instances.attributes.output.value"))
         };
 

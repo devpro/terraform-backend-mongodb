@@ -100,7 +100,7 @@ public class LockoutRepositoryTest(TestWebApplicationFactory factory)
         TrackLockout(username);
         using var scope = Factory.Services.CreateScope();
         var repository = scope.ServiceProvider.GetRequiredService<ILockoutRepository>();
-        // a window that has already elapsed by the time the next failure arrives
+        // records a zero-duration window that elapses before the next failure arrives
         await repository.RecordFailureAsync(username, "1.2.3.4", TimeSpan.Zero);
 
         // Act

@@ -48,7 +48,7 @@ public class ForwardedHeadersConfigurationTest(TestWebApplicationFactory factory
         options.KnownProxies.Select(x => x.ToString()).Should().Contain("10.0.0.7");
         options.KnownIPNetworks.Select(x => x.ToString()).Should().Contain("10.42.0.0/16");
 
-        // the framework trusts loopback by default, and a configured allow list has to replace that rather than extend it, or the operator's list is not the list that applies
+        // checks that the configured allow list replaces the framework's loopback default rather than extending it
         options.KnownProxies.Should().HaveCount(1);
         options.KnownIPNetworks.Should().HaveCount(1);
 

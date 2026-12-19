@@ -17,22 +17,22 @@ public static class AuthenticationServiceCollectionExtensions
     {
         if (configuration.MaxFailedAttempts < 1)
         {
-            // below 1, every pair is locked out on its first attempt
+            // rejects values below 1, which would lock out every pair on its first attempt
             throw new InvalidOperationException(
                 $"Authentication:MaxFailedAttempts must be at least 1, but is {configuration.MaxFailedAttempts}.");
         }
 
         if (configuration.LockoutDuration <= TimeSpan.Zero)
         {
-            // a lockout that expires immediately never withholds access
+            // rejects non-positive durations, which expire immediately and never withhold access
             throw new InvalidOperationException(
                 $"Authentication:LockoutSeconds must be greater than zero, but is {configuration.LockoutDuration.TotalSeconds}.");
         }
 
-        // only a successful verification is ever cached, so an attacker cannot grow the cache, and the bound is a cap on legitimate traffic
+        // caps cached entries for legitimate traffic, because only successful verifications enter the cache
         services.AddMemoryCache(options => options.SizeLimit = 10_000);
 
-        // scoped, since the repositories it calls are scoped and its only lasting state is the singleton cache
+        // registers as scoped, because the repositories it calls are scoped and only the cache is singleton
         services.TryAddScoped<ICredentialAuthenticator, ThrottledCredentialAuthenticator>();
     }
 
@@ -61,7 +61,7 @@ public static class AuthenticationServiceCollectionExtensions
 
             if (configuration.TrustAllProxies)
             {
-                // an empty allow list makes ASP.NET Core accept forwarded headers from any caller, which is only safe where the application is reachable through the ingress alone
+                // clears the allow lists so ASP.NET Core accepts forwarded headers from any caller, safe only behind an isolated ingress
                 options.KnownIPNetworks.Clear();
                 options.KnownProxies.Clear();
                 return;

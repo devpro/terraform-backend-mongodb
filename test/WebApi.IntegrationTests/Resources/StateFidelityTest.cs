@@ -27,20 +27,20 @@ public class StateFidelityTest(TestWebApplicationFactory factory)
     : IntegrationTestBase(factory)
 {
     [Theory]
-    // the shapes a real Terraform state is made of
+    // covers the shapes a real Terraform state is made of
     [InlineData("""{"version":4,"terraform_version":"1.9.0","serial":1,"lineage":"abc","outputs":{},"resources":[]}""")]
     [InlineData("""{"resources":[{"mode":"managed","type":"local_file","instances":[{"attributes":{"content":"x","id":"a1b2"}}]}]}""")]
-    // keys that MongoDB gives special meaning to, confirmed to round-trip on 8.2
+    // covers keys that MongoDB gives special meaning to
     [InlineData("""{"tags":{"kubernetes.io/cluster":"x","$ref":"y"}}""")]
-    // ordinary numbers across the boundaries between BSON numeric types
+    // covers ordinary numbers across the boundaries between BSON numeric types
     [InlineData("""{"a":0,"b":-1,"c":2147483647,"d":2147483648,"e":9223372036854775807}""")]
     [InlineData("""{"a":1.5,"b":-2.25,"c":0.1}""")]
-    // an integer beyond Int64, which BsonDocument.Parse refuses
+    // covers an integer beyond Int64, which BsonDocument.Parse refuses
     [InlineData("""{"v":123456789012345678901234567890}""")]
-    // a magnitude beyond Double, which a double stores as Infinity and Extended JSON renders as an object
+    // covers a magnitude beyond Double, which a double stores as Infinity and Extended JSON renders as an object
     [InlineData("""{"v":1e400}""")]
     [InlineData("""{"v":-1e400}""")]
-    // the remaining JSON value classes
+    // covers the remaining JSON value classes
     [InlineData("""{"t":true,"f":false,"n":null,"s":"","arr":[1,"two",null,{"deep":[]}]}""")]
     public async Task State_ReadsBackEqualToWhatWasWritten(string payload)
     {

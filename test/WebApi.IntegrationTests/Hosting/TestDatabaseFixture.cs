@@ -113,7 +113,7 @@ public sealed class TestDatabaseFixture : IAsyncLifetime
     {
         var collection = _database.GetCollection<BsonDocument>("user");
 
-        // a leftover from an interrupted run would fail the unique index on username
+        // clears any leftover from an interrupted run, which would fail the unique index on username
         await collection.DeleteManyAsync(
             Builders<BsonDocument>.Filter.Eq("username", username),
             CancellationToken.None);
@@ -124,9 +124,8 @@ public sealed class TestDatabaseFixture : IAsyncLifetime
         {
             ["_id"] = id,
             ["username"] = username,
-            // the work factor is taken from the application rather than left to the library default, which is 11:
-            // seeding at a different cost from the one production writes (10, through htpasswd in tfbeadm) makes the seeded account slower to verify than the dummy hash,
-            // which shows up as a timing difference that AuthenticationTimingTest correctly reports as an enumeration oracle
+            // hashes with the application's work factor (10) instead of the library default (11),
+            // so the seeded account matches the dummy hash cost and does not trigger an enumeration oracle in AuthenticationTimingTest
             ["password_hash"] = BCrypt.Net.BCrypt.HashPassword(password, UserRepository.StoredHashWorkFactor),
             ["tenant"] = tenant
         }, cancellationToken: CancellationToken.None);

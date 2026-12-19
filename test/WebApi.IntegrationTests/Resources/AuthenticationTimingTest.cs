@@ -31,9 +31,9 @@ namespace Devpro.TerraformBackend.WebApi.IntegrationTests.Resources;
 /// </para>
 /// <para>
 /// Two stabilisers matter most, since without them the test fails roughly one run in four.
-/// The samples are **interleaved** rather than measured as one batch after the other: with two consecutive batches,
+/// The samples are interleaved rather than measured as one batch after the other: with two consecutive batches,
 /// any drift in machine load between them lands entirely on one series,
-/// and a run competing with the subprocesses of the `tfbeadm` tests can read 134 ms against 71 ms on code with no oracle in it at all.
+/// and a run competing with the subprocesses of the <c>tfbeadm</c> tests can read 134 ms against 71 ms on code with no oracle in it at all.
 /// Alternating makes both series see the same conditions.
 /// The class also runs alone, for the same reason.
 /// </para>
@@ -67,8 +67,7 @@ public class AuthenticationTimingTest(TestWebApplicationFactory factory)
         var client = CreateClient(builderConfiguration: builder =>
             builder.UseSetting("Authentication:MaxFailedAttempts", "10000"));
 
-        // every username this test authenticates as writes an auth_lockout document;
-        // tracked up front, since the failure count is shared MongoDB state rather than per-host memory
+        // tracks auth_lockout cleanup up front for every username, because failure counts live in shared MongoDB state
         // and must not leak into other tests that authenticate as TestCredentials.Username
         var unknownUsernames = Enumerable.Range(0, Samples).Select(sample => $"no-such-user-{sample}").ToList();
         TrackDocumentsWhere("auth_lockout", Builders<BsonDocument>.Filter.In("username",

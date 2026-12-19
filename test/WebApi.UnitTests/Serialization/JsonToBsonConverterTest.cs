@@ -18,13 +18,13 @@ public class JsonToBsonConverterTest
 {
     [Theory]
     [InlineData("0", BsonType.Int32)]
-    [InlineData("2147483647", BsonType.Int32)] // Int32.MaxValue
-    [InlineData("2147483648", BsonType.Int64)] // one beyond Int32
-    [InlineData("9223372036854775807", BsonType.Int64)] // Int64.MaxValue
-    [InlineData("123456789012345678901234567890", BsonType.Decimal128)] // beyond Int64, used to throw
+    [InlineData("2147483647", BsonType.Int32)] // matches Int32.MaxValue
+    [InlineData("2147483648", BsonType.Int64)] // exceeds Int32 by one
+    [InlineData("9223372036854775807", BsonType.Int64)] // matches Int64.MaxValue
+    [InlineData("123456789012345678901234567890", BsonType.Decimal128)] // exceeds Int64, where BsonDocument.Parse throws
     [InlineData("1.5", BsonType.Double)]
     [InlineData("1e3", BsonType.Double)]
-    [InlineData("1e400", BsonType.Decimal128)] // beyond Double, used to be stored as Infinity
+    [InlineData("1e400", BsonType.Decimal128)] // exceeds Double, where a double stores Infinity
     [InlineData("-1e400", BsonType.Decimal128)]
     public void Convert_ChoosesTheBsonNumericTypeFromTheLiteral(string number, BsonType expectedType)
     {

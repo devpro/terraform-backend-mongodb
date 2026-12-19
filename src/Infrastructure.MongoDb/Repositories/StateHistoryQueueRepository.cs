@@ -96,7 +96,7 @@ public class StateHistoryQueueRepository : RepositoryBase
         }
         catch (FormatException exception)
         {
-            // the driver refuses to serialise an oversized document before sending it, so the transaction of the state write is unaffected
+            // drops only the queue entry when the driver refuses an oversized document before sending it, leaving the state write transaction unaffected
             StateHistoryTelemetry.Failed.Add(1, new KeyValuePair<string, object?>("reason", "entry_too_large"));
             Logger.LogError(exception,
                 "History entry not recorded for state {Tenant}/{Name}: the version this write replaced, at serial {Serial}, " +

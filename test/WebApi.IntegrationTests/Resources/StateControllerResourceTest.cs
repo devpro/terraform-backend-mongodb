@@ -110,7 +110,7 @@ public class StateControllerResourceTest(TestWebApplicationFactory factory)
         var name = UniqueStateName();
         var state = NewState();
         var stateLock = StateLockFaker.Generate();
-        // this test posts the state twice, so it also writes a tf_state_history entry, and it never deletes the state itself
+        // tracks the state up front, because this test posts twice (writing a tf_state_history entry) and never deletes it
         TrackState(Tenant, name);
 
         // Act & Assert

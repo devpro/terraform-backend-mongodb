@@ -14,7 +14,7 @@ internal static class InfrastructureServiceCollectionExtensions
     {
         if (configuration.HistoryMaxDiffComparisons < 1)
         {
-            // below 1, no change that holds an array would ever reach the history
+            // rejects values below 1, which would prevent any change with an array from reaching the history
             throw new InvalidOperationException(
                 $"History:MaxDiffComparisons must be at least 1, but is {configuration.HistoryMaxDiffComparisons}.");
         }

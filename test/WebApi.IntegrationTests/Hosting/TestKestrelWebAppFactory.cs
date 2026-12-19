@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Hosting;
-using Withywoods.AspNetCore.Mvc.Testing;
 
 namespace Devpro.TerraformBackend.WebApi.IntegrationTests.Hosting;
 

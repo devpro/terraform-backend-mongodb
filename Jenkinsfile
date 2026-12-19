@@ -121,7 +121,7 @@ pipeline {
             }
           }
 
-          def prCommentBody = """## Wiz Image Scan — ${verdict}
+          def prCommentBody = """## Wiz Image Scan: ${verdict}
 
 | Category | Count |
 |---|---|

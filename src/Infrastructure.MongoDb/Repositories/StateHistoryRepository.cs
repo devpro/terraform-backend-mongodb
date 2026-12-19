@@ -44,7 +44,7 @@ public class StateHistoryRepository : RepositoryBase
         }
         catch (MongoWriteException exception) when (exception.WriteError?.Category == ServerErrorCategory.DuplicateKey)
         {
-            // written by an earlier attempt at the same entry
+            // ignores a duplicate key written by an earlier attempt at the same entry
         }
     }
 }

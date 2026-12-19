@@ -6,6 +6,16 @@ tasks:
     cmds:
       - task --list
 
+  # bumps VersionPrefix first, because pkg.yaml reads the release version from it
+  dev:bump:
+    desc: Bump VersionPrefix in Directory.Build.props to the next patch version
+    cmds:
+      - |
+        version=$(sed -n -E 's#.*<VersionPrefix>([0-9]+\.[0-9]+\.[0-9]+)</VersionPrefix>.*#\1#p' Directory.Build.props)
+        next="${version%.*}.$(( ${version##*.} + 1 ))"
+        sed -i -E "s#<VersionPrefix>${version}</VersionPrefix>#<VersionPrefix>${next}</VersionPrefix>#" Directory.Build.props
+        echo "VersionPrefix ${version} > ${next}"
+
   ci:setup:
     desc: Register the repository with the IstarCI daemon and gate git push on its runs
     cmds:
@@ -22,7 +32,7 @@ tasks:
     cmds:
       - istarci logs "{{.ROOT_DIR}}" {{.CLI_ARGS}}
 
-  # Fallback for IstarCI development only: runs the daemon from a clone (ISTARCI_DIR, default ~/repos/istarci), without installing the package.
+  # runs the daemon from a clone (ISTARCI_DIR, default ~/repos/istarci) without installing the package, for IstarCI development only
   ci:from-clone:
     desc: Run the CI pipeline of the last commit once, from an IstarCI clone
     cmds:

@@ -50,9 +50,8 @@ public class BasicAuthenticationHandler(
             Context.Connection.RemoteIpAddress);
         if (outcome.Status != AuthenticationStatus.Success || outcome.User is null)
         {
-            // the address is logged because it makes a brute force attributable;
-            // the username is not, because it is attacker-controlled text,
-            // and it holds the password verbatim the day somebody transposes the two fields
+            // logs the address so a brute force stays attributable, and omits the username,
+            // because it is attacker-controlled and holds the password verbatim when fields are transposed
             Logger.LogWarning("Authentication failed from {RemoteAddress} with status {Status}",
                 Context.Connection.RemoteIpAddress?.ToString() ?? "an unknown address", outcome.Status);
             return AuthenticateResult.Fail("Invalid username or password");

@@ -18,7 +18,6 @@ Name                           | Description
 `MongoDB.Driver`               | MongoDB .NET Driver (includes BSON)
 `Scalar.AspNetCore`            | OpenAPI web UI
 `SystemTextJson.JsonDiffPatch` | JSON diffs for state history
-`Withywoods.Configuration`     | Configuration helpers
 
 The architecture is described in [docs/architecture.md](docs/architecture.md),
 and follows the Terraform [HTTP backend](https://developer.hashicorp.com/terraform/language/backend/http)
@@ -129,8 +128,8 @@ task ci:setup   # registers this repository and installs the pre-push hook
 Every commit made afterwards runs in the background:
 
 ```bash
-task ci        # the runs of the recent commits
-task ci:logs   # the output of the last run
+task ci        # shows the runs of the recent commits
+task ci:logs   # shows the output of the last run
 ```
 
 The image of each job, and the workflows left out because they publish or deploy, are set in `.istarci.yml`.

@@ -57,7 +57,7 @@ public class StateHistoryProcessor(
         var candidates = await queueRepository.FindClaimableAsync(now, options, tenant, name, CandidateBatchSize, cancellationToken);
         foreach (var candidate in candidates)
         {
-            // only the first entry of a state is claimed, so an entry is never computed while an earlier one of the same state is in progress
+            // claims only the first entry of a state, so an entry never runs while an earlier one of the same state is in progress
             var first = await queueRepository.FindFirstOfStateAsync(candidate["tenant"].AsString, candidate["name"].AsString, cancellationToken);
             if (first == null || first["_id"] != candidate["_id"]) continue;
 
@@ -85,12 +85,12 @@ public class StateHistoryProcessor(
 
         try
         {
-            // the state is read before a later entry is looked for: a write landing between the two then shows up as that later entry
+            // reads the state before looking for a later entry, so a write landing between the two shows up as that later entry
             var current = await stateRepository.FindDocumentAsync(tenant, name, cancellationToken);
             if (current == null || current["_id"] != entry[StateHistoryQueueRepository.StateIdField])
             {
-                // a tenant rename in an application sharing the database moves the state and keeps its _id, but leaves its queue entries behind:
-                // computed where they are, they would lose the change, or write it to tf_state_history under a tenant the state left
+                // follows the state by _id when a tenant rename in another application moves it without its queue entries,
+                // so those entries do not lose the change or write it to tf_state_history under the old tenant
                 var moved = await stateRepository.FindDocumentByIdAsync(entry[StateHistoryQueueRepository.StateIdField].AsObjectId, cancellationToken);
                 if (moved != null)
                 {
@@ -148,7 +148,7 @@ public class StateHistoryProcessor(
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            // stopping is not a failed attempt
+            // releases without counting a failed attempt, because a shutdown is not a diff failure
             await queueRepository.ReleaseAsync(id, countAttempt: false, CancellationToken.None);
             throw;
         }

@@ -26,7 +26,7 @@ public class StateLockRepositoryTest(TestWebApplicationFactory factory)
         var secondLock = StateLockFaker.Generate();
         secondLock.Tenant = Tenant;
         secondLock.Name = name;
-        // the lock is deleted by the assertions below, but a failure before that must not leave it holding the unique index against the next run
+        // tracks cleanup up front, so a failure before the delete assertion does not leave a lock holding the unique index
         TrackState(Tenant, name);
 
         using var scope = Factory.Services.CreateScope();
@@ -45,12 +45,11 @@ public class StateLockRepositoryTest(TestWebApplicationFactory factory)
     }
 
     /// <summary>
-    /// The sequential test above simulates the race by comment, this one actually runs it.
+    /// Runs concurrent lock inserts against the same state to verify the unique index closes the check-then-insert race.
     /// <para>
-    /// The 2026-07-10 fix made <see cref="Devpro.TerraformBackend.Infrastructure.MongoDb.Repositories.StateLockRepository.CreateAsync"/> insert first
-    /// and map the duplicate-key error, rather than checking for an existing lock and inserting as two separate steps.
-    /// That closes the race between the check and the insert, but nothing before this test ever ran two inserts at the same time to prove it.
-    /// A check-then-insert bug only shows up under real concurrency, never when the calls happen one after another.
+    /// <see cref="Devpro.TerraformBackend.Infrastructure.MongoDb.Repositories.StateLockRepository.CreateAsync"/> inserts first
+    /// and maps the duplicate-key error, rather than checking for an existing lock and inserting as two separate steps.
+    /// A check-then-insert bug shows up only under real concurrency, never when calls happen one after another.
     /// </para>
     /// </summary>
     [Fact]
@@ -67,7 +66,7 @@ public class StateLockRepositoryTest(TestWebApplicationFactory factory)
                 return stateLock;
             })
             .ToList();
-        // a failure part-way through the race must not leave a lock holding the unique index against the next run
+        // tracks cleanup up front, so a partial failure in the race does not leave a lock holding the unique index
         TrackState(Tenant, name);
 
         using var scope = Factory.Services.CreateScope();

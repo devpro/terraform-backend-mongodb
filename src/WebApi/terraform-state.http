@@ -1,12 +1,12 @@
 ### ────────────────────────────────────────────────
-### Terraform Backend API – State & Lock Operations
+### Terraform Backend API: State and Lock Operations
 ### ────────────────────────────────────────────────
 ### Environment: Select 'local' in Rider dropdown
 ### Auth: Basic (via {{authHeader}})
 ### Tenant: {{tenant}} (from env)
 ### Base: {{baseUrl}}
 ### ────────────────────────────────────────────────
-### Rider settings: in HTTP Client, uncheck "Variable should be double-quoted" (File | Settings | Editor | Inspection Settings | Inspection Severity | Other Languages)
+### Rider settings: in HTTP Client, uncheck "Variable should be double-quoted" (File > Settings > Editor > Inspection Settings > Inspection Severity > Other Languages)
 
 ### Health Check (auxiliary endpoint)
 GET {{baseUrl}}/health
@@ -17,7 +17,7 @@ GET {{baseUrl}}/openapi/v1.json
 Accept: application/json
 Authorization: {{authHeader}}
 
-### Scalar UI (auxiliary – open in browser after running)
+### Scalar UI (auxiliary, open in browser after running)
 GET {{baseUrl}}/scalar
 Authorization: {{authHeader}}
 
@@ -30,7 +30,7 @@ Authorization: {{authHeader}}
 Accept: text/plain
 
 ### ────────────────────────────────────────────────
-### POST State (create/update) – Without Lock (should fail if locked)
+### POST State (create/update): Without Lock (fails if locked)
 ### Expected: 200 (empty) or 423 (locked) if no/missing lock
 ### ────────────────────────────────────────────────
 POST {{baseUrl}}/{{tenant}}/state/{{stateName}}
@@ -58,7 +58,7 @@ Content-Type: application/json
 }
 
 ### ────────────────────────────────────────────────
-### POST State (create/update) – With Valid Lock ID
+### POST State (create/update): With Valid Lock ID
 ### Expected: 200 if lock matches
 ### ────────────────────────────────────────────────
 POST {{baseUrl}}/{{tenant}}/state/{{stateName}}?ID={{lockId}}
@@ -68,7 +68,7 @@ Content-Type: application/json
 {{stateBody}}
 
 ### ────────────────────────────────────────────────
-### DELETE State – With Valid Lock ID
+### DELETE State: With Valid Lock ID
 ### Expected: 200 if lock matches
 ### ────────────────────────────────────────────────
 DELETE {{baseUrl}}/{{tenant}}/state/{{stateName}}?ID={{lockId}}
@@ -87,7 +87,7 @@ Content-Type: application/json
 }
 
 ### ────────────────────────────────────────────────
-### Error Case: POST State – With Wrong Lock ID (conflict)
+### Error Case: POST State with Wrong Lock ID (conflict)
 ### Expected: 409 (conflict)
 ### ────────────────────────────────────────────────
 POST {{baseUrl}}/{{tenant}}/state/{{stateName}}?ID=wrong-lock-id-999
@@ -97,14 +97,14 @@ Content-Type: application/json
 {{stateBody}}
 
 ### ────────────────────────────────────────────────
-### Error Case: DELETE State – Without Lock ID (should fail)
+### Error Case: DELETE State without Lock ID (fails if locked)
 ### Expected: 423 (locked) if state is locked
 ### ────────────────────────────────────────────────
 DELETE {{baseUrl}}/{{tenant}}/state/{{stateName}}
 Authorization: {{authHeader}}
 
 ### ────────────────────────────────────────────────
-### Error Case: DELETE State – Without Wrong Lock ID (should fail)
+### Error Case: DELETE State with Wrong Lock ID (conflict)
 ### Expected: 409 (conflict)
 ### ────────────────────────────────────────────────
 DELETE {{baseUrl}}/{{tenant}}/state/{{stateName}}?ID=wrong-lock-id-999

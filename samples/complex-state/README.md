@@ -31,7 +31,7 @@ Initialize from the sample directory:
 
 ```bash
 cd samples/complex-state
-export TFBACKEND_URL="http://localhost:5293"  # 9001 with docker compose
+export TFBACKEND_URL="http://localhost:5293"  # uses port 9001 with docker compose
 export TF_HTTP_ADDRESS="$TFBACKEND_URL/dummy/state/complex-state"
 export TF_HTTP_LOCK_ADDRESS="$TFBACKEND_URL/dummy/state/complex-state/lock"
 export TF_HTTP_UNLOCK_ADDRESS="$TFBACKEND_URL/dummy/state/complex-state/lock"

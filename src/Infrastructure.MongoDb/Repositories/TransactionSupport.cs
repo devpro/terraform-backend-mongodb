@@ -23,7 +23,7 @@ public sealed class TransactionSupport(IMongoClient client)
         var hello = await client.GetDatabase("admin")
             .RunCommandAsync<BsonDocument>(new BsonDocument("hello", 1), cancellationToken: cancellationToken);
 
-        // a replica set member not yet initiated reports no setName, which must not be remembered as a standalone server
+        // returns without caching when a replica set member is not yet initiated, because it reports no setName
         if (hello.TryGetValue("isreplicaset", out var isReplicaSet) && isReplicaSet.ToBoolean()) return false;
 
         var isSupported = hello.Contains("setName")
