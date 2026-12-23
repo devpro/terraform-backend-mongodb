@@ -12,9 +12,9 @@ fi
 
 if ! command -v terraform &> /dev/null; then
   echo "Install Terraform"
-  terraform_version="1.17.2"
+  terraform_version="1.17.3"
   # pins the checksum from HashiCorp's signed SHA256SUMS, because a checksum fetched from the same server proves nothing the download does not
-  terraform_sha256="e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b"
+  terraform_sha256="c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510"
   curl -fsSL --proto "=https" --tlsv1.2 -o "${TOOLS_HOME}/terraform.zip" "https://releases.hashicorp.com/terraform/${terraform_version}/terraform_${terraform_version}_linux_amd64.zip"
   echo "${terraform_sha256}  ${TOOLS_HOME}/terraform.zip" | sha256sum --check --strict
   # extracts with PowerShell, because the image has no unzip and pwsh is available on both kinds of runner
