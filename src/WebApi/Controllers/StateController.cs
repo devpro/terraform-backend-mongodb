@@ -5,6 +5,7 @@ using Devpro.TerraformBackend.Domain.Repositories;
 using Devpro.TerraformBackend.WebApi.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Devpro.TerraformBackend.WebApi.Controllers;
 
@@ -115,6 +116,11 @@ public class StateController(IStateRepository stateRepository, IStateLockReposit
 
     /// <summary>
     /// DELETE /:tenant/state/:name/lock
+    /// <para>
+    /// An empty body releases the lock whatever its ID, because it is what <c>terraform force-unlock</c> sends:
+    /// its client keeps only a lock that it took itself, so the ID typed by the user never reaches the backend.
+    /// A body without a lock ID stays refused, so that a faulty client does not release the lock of another run.
+    /// </para>
     /// </summary>
     [HttpDelete("lock", Name = "DeleteStateLock")]
     [Consumes("application/json", "text/json")]
@@ -122,16 +128,15 @@ public class StateController(IStateRepository stateRepository, IStateLockReposit
     [ProducesResponseType(200)]
     [ProducesResponseType(409)]
     [ProducesResponseType(423)]
-    public async Task<IActionResult> Unlock(string tenant, string name, [FromBody] StateLockModel input, CancellationToken cancellationToken)
+    public async Task<IActionResult> Unlock(string tenant, string name, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] StateLockModel? input, CancellationToken cancellationToken)
     {
         var existingLock = await stateLockRepository.FindOneAsync(tenant, name, cancellationToken);
         if (existingLock == null) return Ok();
-        if (string.IsNullOrEmpty(input.Id)) return StatusCode(423, new { Message = MessageStateIsLocked });
-        if (existingLock.Id != input.Id) return Conflict(existingLock);
+        if (input != null && string.IsNullOrEmpty(input.Id)) return StatusCode(423, new { Message = MessageStateIsLocked });
+        if (input != null && existingLock.Id != input.Id) return Conflict(existingLock);
 
-        input.Tenant = tenant;
-        input.Name = name;
-        await stateLockRepository.DeleteAsync(input, cancellationToken);
+        // deletes the lock read above and no other, so that a lock taken in the meantime by another run stays
+        await stateLockRepository.DeleteAsync(existingLock, cancellationToken);
         return Ok();
     }
 }
