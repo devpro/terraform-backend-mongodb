@@ -5,7 +5,7 @@
 
   <PropertyGroup>
     <!-- sets the current MAJOR.MINOR.PATCH release version -->
-    <VersionPrefix>1.3.3</VersionPrefix>
+    <VersionPrefix>1.3.4</VersionPrefix>
   </PropertyGroup>
 
   <Choose>
