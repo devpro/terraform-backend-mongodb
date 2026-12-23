@@ -1,0 +1,6 @@
+title: Start the backend
+layout:
+  - type: terminal
+    target: docker
+    console: alice
+    fontSize: 17

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http;
+using System.Text;
 using System.Threading.Tasks;
 using AwesomeAssertions;
 using Devpro.TerraformBackend.WebApi.IntegrationTests.Hosting;
@@ -201,5 +202,50 @@ public class StateControllerResourceTest(TestWebApplicationFactory factory)
             var unlockResponse = await client.SendAsync(unlockRequest, TestContext.Current.CancellationToken);
             unlockResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         }
+    }
+
+    [Fact]
+    public async Task StateLockResource_UnlockWithEmptyBody_ReleasesTheLock()
+    {
+        // Arrange: terraform force-unlock sends an empty body, because its client knows the lock only when it took it
+        var client = CreateClient(true);
+        var name = UniqueStateName();
+        TrackState(Tenant, name);
+        var lockUrl = $"/{Tenant}/state/{name}/lock";
+        var lockResponse = await client.PostAsync(lockUrl, Serialize(StateLockFaker.Generate()), TestContext.Current.CancellationToken);
+        lockResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // Act
+        var unlockRequest = new HttpRequestMessage(HttpMethod.Delete, lockUrl)
+        {
+            Content = new StringContent("", Encoding.UTF8, "application/json")
+        };
+        var unlockResponse = await client.SendAsync(unlockRequest, TestContext.Current.CancellationToken);
+
+        // Assert
+        unlockResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var newLockResponse = await client.PostAsync(lockUrl, Serialize(StateLockFaker.Generate()), TestContext.Current.CancellationToken);
+        newLockResponse.StatusCode.Should().Be(HttpStatusCode.OK, "the state must be free for another run");
+    }
+
+    [Theory]
+    [InlineData("{}", HttpStatusCode.BadRequest)]
+    [InlineData("""{"ID":"another-run"}""", HttpStatusCode.Conflict)]
+    public async Task StateLockResource_UnlockWithoutTheRightLockId_IsRefused(string body, HttpStatusCode expected)
+    {
+        // Arrange
+        var client = CreateClient(true);
+        var name = UniqueStateName();
+        TrackState(Tenant, name);
+        var lockUrl = $"/{Tenant}/state/{name}/lock";
+        var lockResponse = await client.PostAsync(lockUrl, Serialize(StateLockFaker.Generate()), TestContext.Current.CancellationToken);
+        lockResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // Act
+        var unlockRequest = new HttpRequestMessage(HttpMethod.Delete, lockUrl) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        var unlockResponse = await client.SendAsync(unlockRequest, TestContext.Current.CancellationToken);
+
+        // Assert
+        unlockResponse.StatusCode.Should().Be(expected);
     }
 }

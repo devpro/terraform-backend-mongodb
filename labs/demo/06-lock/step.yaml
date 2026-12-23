@@ -1,0 +1,11 @@
+title: Two changes at once
+split: true
+layout:
+  - type: terminal
+    target: docker
+    console: alice
+    fontSize: 17
+  - type: terminal
+    target: docker
+    console: bob
+    fontSize: 17

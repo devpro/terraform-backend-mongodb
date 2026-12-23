@@ -1,5 +1,9 @@
 version: '3'
 
+vars:
+  # names the sidelab checkout that runs the demo lab
+  SIDELAB_DIR: '{{.SIDELAB_DIR | default (print .HOME "/repos/sidelab")}}'
+
 tasks:
 
   default:
@@ -37,3 +41,43 @@ tasks:
     desc: Run the CI pipeline of the last commit once, from an IstarCI clone
     cmds:
       - '"${ISTARCI_DIR:-$HOME/repos/istarci}/scripts/check_repo.sh" "{{.ROOT_DIR}}" --timeout 1800 {{.CLI_ARGS}}'
+
+  lab:lint:
+    desc: Check the demo lab without a launcher
+    dir: '{{.SIDELAB_DIR}}'
+    cmds:
+      - npm run --silent build:course-kit
+      - ./node_modules/.bin/tsx packages/cli/src/bin.ts course lint "{{.ROOT_DIR}}/labs/demo"
+
+  lab:verify:
+    desc: 'Run the blocks of the demo lab: task lab:verify [STEPS=1-3] [KEEP=1] [FROM=<step:line>] [TO=<step:line>] [-- --show-output]'
+    cmds:
+      - task: lab:run
+        vars: { COMMAND: verify:course, ARGS: '--steps {{.STEPS | default "all"}} {{.CLI_ARGS}}' }
+
+  lab:record:
+    desc: 'Record the demo lab as a WebM: task lab:record OUT=<absolute path>.webm [KEEP=1] [-- --steps 2-10]'
+    requires:
+      vars: [OUT]
+    cmds:
+      - task: lab:run
+        vars: { COMMAND: record:course, ARGS: '--out {{.OUT}} {{.CLI_ARGS}}' }
+
+  # targets the launcher in LAUNCHER_URL when set, so that a launcher left by KEEP=1 serves several runs
+  lab:run:
+    internal: true
+    cmds:
+      - |
+        if [ -n "${LAUNCHER_URL:-}" ]; then
+          cd "{{.SIDELAB_DIR}}" && \
+          ADMIN_USERNAME="${ADMIN_USERNAME:-admin}" ADMIN_PASSWORD="${ADMIN_PASSWORD:-verify-course-local-pass}" \
+          npm run --silent {{.COMMAND}} -- "{{.ROOT_DIR}}/labs/demo" --capabilities network {{.ARGS}}
+        else
+          task -d "{{.SIDELAB_DIR}}" {{.COMMAND}} COURSE="{{.ROOT_DIR}}/labs/demo" KEEP={{.KEEP | default "0"}} \
+            FROM="{{.FROM}}" TO="{{.TO}}" CLI_ARGS="--capabilities network {{.ARGS}}"
+        fi
+
+  lab:stop:
+    desc: Stop the disposable launchers that a lab:verify or lab:record run left behind
+    cmds:
+      - task -d "{{.SIDELAB_DIR}}" verify:course:stop COURSE="{{.ROOT_DIR}}/labs/demo"
