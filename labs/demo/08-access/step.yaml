@@ -1,0 +1,6 @@
+title: Who can read a state
+layout:
+  - type: terminal
+    target: docker
+    console: alice
+    fontSize: 17

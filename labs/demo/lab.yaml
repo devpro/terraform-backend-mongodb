@@ -1,0 +1,53 @@
+title: "Terraform Backend MongoDB"
+description: >-
+  Alice and Bob manage the same infrastructure with Terraform, and the state of Alice is a file on a laptop.
+  This lab shows what goes wrong, then it moves the state to MongoDB with one command.
+  The team then shares the state, locks it, reads its history and queries all its projects at once.
+  The slides explain why and how, compare the alternatives, and help to decide where to start.
+logo: logo.png
+duration: 35
+tags:
+  - terraform
+  - opentofu
+  - mongodb
+  - state
+  - beginner
+sidebarWidth: 620
+backend: container
+# declares every version, URL and image of the lab, so that a step refers to one by name
+env:
+  # comes from https://docs.docker.com/engine/install/debian/
+  DOCKER_APT_URL: https://download.docker.com/linux/debian
+  # identifies the key that signs the packages, as the same page shows it
+  DOCKER_GPG_FINGERPRINT: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+  # comes from apt-cache madison docker-ce, for Debian 12 (bookworm)
+  DOCKER_VERSION: 5:29.8.2-1~debian.12~bookworm
+  # comes from https://developer.hashicorp.com/terraform/install
+  TERRAFORM_VERSION: 1.17.3
+  # comes from https://www.hashicorp.com/en/trust/security, without the spaces
+  HASHICORP_GPG_FINGERPRINT: C874011F0AB405110D02105534365D9472D7468F
+  # comes from https://registry.terraform.io/providers/kreuzwerker/docker
+  DOCKER_PROVIDER_VERSION: 4.7.0
+  # comes from https://registry.terraform.io/providers/hashicorp/random
+  RANDOM_PROVIDER_VERSION: 3.9.1
+  # comes from https://hub.docker.com/r/devprofr/terraform-backend-mongodb/tags
+  BACKEND_IMAGE: devprofr/terraform-backend-mongodb:1.3.50549261676
+  # comes from https://hub.docker.com/_/mongo
+  MONGODB_VERSION: 9.0.9
+  # names the commit of the script tfbeadm that matches the image, because a branch can change
+  TFBEADM_URL: https://raw.githubusercontent.com/devpro/terraform-backend-mongodb/3b1db92c21e2602fbc1c994dfd08ee70075cec1c/scripts/tfbeadm
+  TFBEADM_SHA256: ebb5eae10063a5e279db2c9eedbc8f91cb14eaf056ad1c00ef056c67cfdb4a2a
+  # comes from https://hub.docker.com/_/nginx, and plays the applications of the team, before and after an upgrade
+  NGINX_OLD: 1.30.9-alpine
+  NGINX_NEW: 1.31.11-alpine
+hosts:
+  # comes first, because the first host only serves the lab
+  - name: control
+  # uses a virtual machine, because Docker needs a kernel, root and cgroups
+  - name: docker
+    runtime: vm
+    cores: 2
+    memory: 3072
+    disk: 10240
+shared:
+  - ../shared

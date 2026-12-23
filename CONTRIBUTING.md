@@ -23,6 +23,10 @@ The architecture is described in [docs/architecture.md](docs/architecture.md),
 and follows the Terraform [HTTP backend](https://developer.hashicorp.com/terraform/language/backend/http)
 and [remote state backend](https://github.com/hashicorp/terraform/tree/main/internal/backend/remote-state) specifications.
 
+## Demo lab
+
+The folder [labs](labs/README.md) has an interactive lab that presents the project, and the guide to record it as a video.
+
 ## Debug the application
 
 Start MongoDB in a container:

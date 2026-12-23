@@ -1,0 +1,11 @@
+title: A state on one laptop
+split: true
+layout:
+  - type: terminal
+    target: docker
+    console: alice
+    fontSize: 17
+  - type: terminal
+    target: docker
+    console: bob
+    fontSize: 17

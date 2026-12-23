@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 420" width="1040" height="420" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/>
+    </marker>
+    <marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="420" fill="#ffffff"/>
+  <rect x="15" y="14" width="495" height="392" rx="8" fill="#f1f5f9"/>
+  <text x="262" y="42" fill="#0f172a" font-weight="bold" font-size="17" text-anchor="middle">A file on each laptop</text>
+  <text x="262" y="63" fill="#475569" font-size="13" text-anchor="middle">Terraform knows only what its own file contains</text>
+  <rect x="40" y="88" width="200" height="60" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="140" y="115" fill="#0f172a" font-weight="bold" text-anchor="middle">Alice</text>
+  <text x="140" y="134" fill="#475569" font-size="13" text-anchor="middle">terraform apply</text>
+  <rect x="285" y="88" width="200" height="60" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <text x="385" y="115" fill="#0f172a" font-weight="bold" text-anchor="middle">Bob</text>
+  <text x="385" y="134" fill="#475569" font-size="13" text-anchor="middle">terraform apply</text>
+  <rect x="40" y="198" width="200" height="60" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="140" y="225" fill="#0f172a" font-weight="bold" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="middle">terraform.tfstate</text>
+  <text x="140" y="244" fill="#475569" font-size="13" text-anchor="middle">3 resources</text>
+  <rect x="285" y="198" width="200" height="60" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="385" y="225" fill="#0f172a" font-weight="bold" text-anchor="middle">no state</text>
+  <text x="385" y="244" fill="#475569" font-size="13" text-anchor="middle">Bob received only the code</text>
+  <path d="M 140 148 L 140 196" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="152" y="177" fill="#475569" font-size="13" text-anchor="start" stroke="#f1f5f9" stroke-width="5" paint-order="stroke">writes</text>
+  <path d="M 385 148 L 385 196" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="397" y="177" fill="#475569" font-size="13" text-anchor="start" stroke="#f1f5f9" stroke-width="5" paint-order="stroke">finds nothing</text>
+  <rect x="162" y="328" width="200" height="60" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="262" y="355" fill="#0f172a" font-weight="bold" text-anchor="middle">shop</text>
+  <text x="262" y="374" fill="#475569" font-size="13" text-anchor="middle">the running container</text>
+  <path d="M 140 258 L 140 292 L 222 292 L 222 326" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="180" y="285" fill="#475569" font-size="13" text-anchor="middle" stroke="#f1f5f9" stroke-width="5" paint-order="stroke">describes</text>
+  <path d="M 385 258 L 385 292 L 302 292 L 302 326" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#red)"/>
+  <text x="395" y="312" fill="#dc2626" font-size="13" text-anchor="middle" stroke="#f1f5f9" stroke-width="5" paint-order="stroke">creates it again: error</text>
+  <rect x="530" y="14" width="495" height="392" rx="8" fill="#f1f5f9"/>
+  <text x="777" y="42" fill="#0f172a" font-weight="bold" font-size="17" text-anchor="middle">One state for the team</text>
+  <text x="777" y="63" fill="#475569" font-size="13" text-anchor="middle">Terraform reads and writes the same document</text>
+  <rect x="555" y="88" width="200" height="60" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="655" y="115" fill="#0f172a" font-weight="bold" text-anchor="middle">Alice</text>
+  <text x="655" y="134" fill="#475569" font-size="13" text-anchor="middle">terraform apply</text>
+  <rect x="800" y="88" width="200" height="60" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <text x="900" y="115" fill="#0f172a" font-weight="bold" text-anchor="middle">Bob</text>
+  <text x="900" y="134" fill="#475569" font-size="13" text-anchor="middle">terraform apply</text>
+  <rect x="677" y="198" width="200" height="60" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="777" y="225" fill="#0f172a" font-weight="bold" text-anchor="middle">web / shop</text>
+  <text x="777" y="244" fill="#475569" font-size="13" text-anchor="middle">state in MongoDB, 3 resources</text>
+  <path d="M 655 148 L 655 228 L 675 228" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 900 148 L 900 228 L 879 228" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="645" y="190" fill="#475569" font-size="13" text-anchor="end" stroke="#f1f5f9" stroke-width="5" paint-order="stroke">reads, writes</text>
+  <text x="910" y="190" fill="#475569" font-size="13" text-anchor="start" stroke="#f1f5f9" stroke-width="5" paint-order="stroke">reads, writes</text>
+  <rect x="677" y="328" width="200" height="60" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="777" y="355" fill="#0f172a" font-weight="bold" text-anchor="middle">shop</text>
+  <text x="777" y="374" fill="#475569" font-size="13" text-anchor="middle">the running container</text>
+  <path d="M 777 258 L 777 326" fill="none" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="789" y="297" fill="#475569" font-size="13" text-anchor="start" stroke="#f1f5f9" stroke-width="5" paint-order="stroke">describes</text>
+</svg>

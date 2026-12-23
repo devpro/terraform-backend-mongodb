@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 450" width="1040" height="450" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#e2e8f0"/>
+    </marker>
+    <marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f87171"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="450" fill="#0f172a"/>
+  <rect x="15" y="14" width="470" height="422" rx="8" fill="#1e293b"/>
+  <text x="35" y="42" fill="#e2e8f0" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">tf_state</text>
+  <text x="465" y="42" fill="#94a3b8" font-size="13" text-anchor="end">one document for each state</text>
+  <text x="35" y="70" fill="#94a3b8" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">{</text>
+  <text x="35" y="91.5" fill="#fbbf24" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">  "tenant": "web",</text>
+  <text x="35" y="113" fill="#fbbf24" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">  "name": "blog",</text>
+  <text x="35" y="134.5" fill="#fbbf24" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">  "created_at": ISODate("…"),</text>
+  <text x="35" y="156" fill="#fbbf24" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">  "value": {</text>
+  <text x="35" y="177.5" fill="#e2e8f0" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">    "terraform_version": "1.17.3",</text>
+  <text x="35" y="199" fill="#e2e8f0" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">    "serial": 1,</text>
+  <text x="35" y="220.5" fill="#e2e8f0" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">    "resources": [{</text>
+  <text x="35" y="242" fill="#e2e8f0" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">      "type": "docker_image",</text>
+  <text x="35" y="263.5" fill="#e2e8f0" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">      "instances": [{</text>
+  <text x="35" y="285" fill="#e2e8f0" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">        "attributes": {</text>
+  <text x="35" y="306.5" fill="#4ade80" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">          "name": "nginx:1.30.9-alpine"</text>
+  <text x="35" y="328" fill="#e2e8f0" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">        }</text>
+  <text x="35" y="349.5" fill="#e2e8f0" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">      }]</text>
+  <text x="35" y="371" fill="#e2e8f0" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">    }]</text>
+  <text x="35" y="392.5" fill="#fbbf24" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">  }</text>
+  <text x="35" y="414" fill="#94a3b8" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="start">}</text>
+  <rect x="640" y="62" width="385" height="86" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+  <text x="832" y="92" fill="#e2e8f0" font-weight="bold" text-anchor="middle">Added by the backend</text>
+  <text x="832" y="113" fill="#94a3b8" font-size="13" text-anchor="middle">the team, the name and the date</text>
+  <text x="832" y="131" fill="#94a3b8" font-size="13" text-anchor="middle">the state is under "value"</text>
+  <path d="M 638 105 L 302 105" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="640" y="182" width="385" height="68" rx="6" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+  <text x="832" y="212" fill="#e2e8f0" font-weight="bold" text-anchor="middle">Written by Terraform</text>
+  <text x="832" y="233" fill="#94a3b8" font-size="13" text-anchor="middle">the same fields as in terraform.tfstate</text>
+  <path d="M 638 199 L 340 199" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="640" y="284" width="385" height="96" rx="6" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+  <text x="832" y="314" fill="#e2e8f0" font-weight="bold" text-anchor="middle">Ready for a question</text>
+  <text x="832" y="336" fill="#e2e8f0" font-size="14" text-anchor="middle">Which projects use nginx 1.30?</text>
+  <text x="832" y="360" fill="#4ade80" font-size="14" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve" text-anchor="middle">[ { project: "blog" } ]</text>
+  <path d="M 638 307 L 412 307" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>

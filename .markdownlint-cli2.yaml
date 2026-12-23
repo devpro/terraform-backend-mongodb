@@ -9,3 +9,9 @@ config:
     line_length: 240
   MD033: false
   MD046: false
+overrides:
+  # a lab fragment is included under the heading of a step, so it starts at the second level
+  - filter: ["labs/shared/*.md"]
+    combine: merge
+    config:
+      MD041: false

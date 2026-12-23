@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 560" width="1040" height="560" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#e2e8f0"/>
+    </marker>
+    <marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f87171"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="560" fill="#0f172a"/>
+  <path d="M 90 70 L 90 548" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <path d="M 300 70 L 300 548" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <path d="M 610 70 L 610 548" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <path d="M 920 70 L 920 548" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <rect x="15" y="14" width="150" height="56" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+  <text x="90" y="39" fill="#e2e8f0" font-weight="bold" text-anchor="middle">Alice</text>
+  <text x="90" y="58" fill="#94a3b8" font-size="13" text-anchor="middle">terraform apply</text>
+  <rect x="225" y="14" width="150" height="56" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <text x="300" y="39" fill="#e2e8f0" font-weight="bold" text-anchor="middle">Bob</text>
+  <text x="300" y="58" fill="#94a3b8" font-size="13" text-anchor="middle">terraform apply</text>
+  <rect x="520" y="14" width="180" height="56" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <text x="610" y="39" fill="#e2e8f0" font-weight="bold" text-anchor="middle">Backend</text>
+  <text x="610" y="58" fill="#94a3b8" font-size="13" text-anchor="middle">state and lock API</text>
+  <rect x="830" y="14" width="180" height="56" rx="6" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
+  <text x="920" y="39" fill="#e2e8f0" font-weight="bold" text-anchor="middle">MongoDB</text>
+  <text x="920" y="58" fill="#94a3b8" font-size="13" text-anchor="middle">replica set</text>
+  <path d="M 90 108 L 608 108" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="455" y="100" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">POST /web/state/shop/lock</text>
+  <path d="M 610 108 L 918 108" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="765" y="100" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">inserts in tf_state_lock</text>
+  <path d="M 610 138 L 92 138" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <text x="455" y="130" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">200</text>
+  <path d="M 90 172 L 608 172" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="455" y="164" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">GET /web/state/shop</text>
+  <path d="M 610 172 L 918 172" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="765" y="164" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">reads tf_state</text>
+  <path d="M 610 202 L 92 202" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <text x="455" y="194" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">the state</text>
+  <path d="M 20 222 L 1020 222" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <path d="M 300 254 L 608 254" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="455" y="246" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">POST /web/state/shop/lock</text>
+  <path d="M 610 254 L 918 254" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="765" y="246" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">finds the lock of Alice</text>
+  <path d="M 610 284 L 302 284" fill="none" stroke="#f87171" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#red)"/>
+  <text x="455" y="276" fill="#f87171" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">409, with the lock of Alice</text>
+  <path d="M 20 304 L 1020 304" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <rect x="15" y="322" width="270" height="40" rx="6" fill="#1e293b" stroke="#4ade80" stroke-width="2"/>
+  <text x="150" y="347" fill="#e2e8f0" font-size="13" text-anchor="middle">changes the infrastructure</text>
+  <path d="M 90 396 L 608 396" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="455" y="388" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">POST /web/state/shop?ID=&lt;lock&gt;</text>
+  <path d="M 610 396 L 918 396" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="765" y="388" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">replaces tf_state, one transaction</text>
+  <path d="M 610 426 L 92 426" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <text x="455" y="418" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">200</text>
+  <path d="M 90 460 L 608 460" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="455" y="452" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">DELETE /web/state/shop/lock</text>
+  <path d="M 610 460 L 918 460" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="765" y="452" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">deletes the lock</text>
+  <path d="M 610 490 L 92 490" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <text x="455" y="482" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">200</text>
+  <path d="M 610 530 L 918 530" fill="none" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="765" y="522" fill="#94a3b8" font-size="13" text-anchor="middle" stroke="#0f172a" stroke-width="5" paint-order="stroke">adds the change to tf_state_history</text>
+</svg>
